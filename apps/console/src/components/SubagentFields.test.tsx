@@ -115,6 +115,16 @@ describe('Sub-agent form: model and effort by segments (fiche 16, fiche 22, #125
     expect(fields('agy')).not.toMatch(/flash/i);
   });
 
+  it.each([
+    ['claude', 'sonnet'],
+    ['codex', 'gpt-6.2-sol'],
+  ] as const)('T16.29 keeps a saved %s crawler choice selected after the default changes', (client, model) => {
+    const defaults = defaultSubagentsFor(client);
+    const html = fields(client, { ...defaults, crawl: { model, effort: 'medium' } });
+    expect(checked(html, 'Model of the crawl sub-agent')).toBe(model);
+    expect(recommended(html, 'Model of the crawl sub-agent')).toBe(defaults.crawl.model);
+  });
+
   it('a stored model outside the catalog stays visible, checked, as one more segment', () => {
     const html = fields('claude', {
       crawl: { model: 'claude-sonnet-9', effort: 'medium' },
