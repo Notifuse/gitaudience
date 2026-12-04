@@ -2,56 +2,50 @@
   <mj-head>
     <mj-title>__TITLE__</mj-title>
     <mj-preview>__PREVIEW__</mj-preview>
-    <!-- Thème de la console (décisions #127 et #132, docs/identite-graphique.md §8) : page base-200, carte base-100,
-         texte base-content, bouton primary violet (#6A5AF9, texte blanc, rayon 6 px comme les boutons de la console),
-         liens primary-text (#5B4BEB), police système d'antd, carte et blocs à 8 px. -->
     <mj-raw>
       <meta name="color-scheme" content="light" />
       <meta name="supported-color-schemes" content="light" />
     </mj-raw>
     <mj-attributes>
       <mj-all font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans', sans-serif" />
-      <mj-text color="#161616" font-size="14px" line-height="22px" padding="0" />
+      <mj-text color="#1A1530" font-size="14px" line-height="22px" padding="0" />
+      <mj-class name="muted" color="#554E64" />
+      <mj-class name="small" font-size="12px" line-height="20px" />
       <mj-button
-        background-color="#6A5AF9"
+        background-color="#1A1426"
         color="#FFFFFF"
         border-radius="6px"
         font-size="14px"
+        line-height="18px"
         font-weight="600"
-        inner-padding="10px 16px"
+        inner-padding="13px 18px"
         align="left"
         padding="0"
       />
     </mj-attributes>
     <mj-style>
       :root { color-scheme: light; supported-color-schemes: light; }
-    </mj-style>
-    <mj-style>
-      a { color: #5B4BEB; text-decoration: underline; }
       a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     </mj-style>
   </mj-head>
-  <mj-body background-color="#F9FAFB" width="560px">
-    <mj-section background-color="#F9FAFB" padding="32px 16px 16px 16px">
-      <mj-column padding="0">
-        <mj-text font-size="16px" font-weight="600" color="#161616" line-height="24px">
-          <span style="color:#FF7A1A;">&#9733;</span>&nbsp;GitAudience
-        </mj-text>
-      </mj-column>
-    </mj-section>
-
-    <mj-section background-color="#F9FAFB" padding="0 16px">
-      <mj-column background-color="#FFFFFF" border="1px solid #E5E6E7" border-radius="8px" padding="24px 24px">
-        <mj-include path="./body.mjml" />
-      </mj-column>
-    </mj-section>
-
-    <mj-section background-color="#F9FAFB" padding="16px 16px 32px 16px">
-      <mj-column padding="0">
-        <mj-text font-size="12px" color="#5A5A5B" line-height="20px">
-          GitAudience
-        </mj-text>
-      </mj-column>
-    </mj-section>
+  <mj-body background-color="#F8F3EB" width="540px">
+    <mj-wrapper background-color="#F8F3EB" padding="18px 13px">
+      <mj-section background-color="#FFC24A" padding="0">
+        <mj-column>
+          <mj-spacer height="4px" padding="0" />
+        </mj-column>
+      </mj-section>
+      <mj-section background-color="#FFFCF6" padding="24px 23px 26px">
+        <mj-column>
+          <mj-text font-size="17px" line-height="25px" font-weight="600" padding="0 0 18px">
+            <span aria-hidden="true" style="color:#8A4F07;">&#10022;</span>&nbsp;GitAudience
+          </mj-text>
+          <mj-text padding="0 0 16px 0">
+            <h1 style="margin:0;font-size:29px;font-weight:700;line-height:35px;">__STATIC_HEADING__</h1>
+          </mj-text>
+          <mj-include path="./body.mjml" />
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
   </mj-body>
 </mjml>

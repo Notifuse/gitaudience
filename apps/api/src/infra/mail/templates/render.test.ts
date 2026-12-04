@@ -6,26 +6,19 @@ import { alertEmail } from '../alert-mail.js';
 function assertCommonLayout(html: string, expectedLang: MemberLocale): void {
   expect(html).toContain('<!doctype html>');
   expect(html).toContain(`lang="${expectedLang}"`);
-  // Header & footer brand mark (text logo, no external image or third-party font).
   expect(html).toContain('GitAudience');
-  expect(html).not.toContain('fonts.googleapis.com');
-  expect(html).not.toContain('fonts.gstatic.com');
-  // Thème pastel (décision #127, docs/identite-graphique.md §8) : page claire base-200, carte base-100,
-  // texte base-content, police système d'antd (sans Outfit), aucun dégradé, rayons de 8 px.
-  expect(html).toContain('#F9FAFB');
-  expect(html).toContain('#FFFFFF');
-  expect(html).toContain('#161616');
-  expect(html).toContain('#FF7A1A');
+  expect(html).not.toMatch(/<img\b|url\(|@font-face|fonts\.googleapis\.com|fonts\.gstatic\.com/i);
+  expect(html).toContain('bgcolor="#F8F3EB"');
+  expect(html).toContain('bgcolor="#FFFCF6"');
+  expect(html).toContain('bgcolor="#FFC24A"');
+  expect(html).toContain('#1A1530');
   expect(html).toContain('BlinkMacSystemFont');
   expect(html).not.toContain('Outfit');
-  expect(html).not.toMatch(/#1B6E48|#EBECEE|#121314|#0E171E|#121C22|#FF865B|#9FB9D0|#E9D4FF|#8000D9/i);
   expect(html).toContain('name="color-scheme" content="light"');
   expect(html).toContain('name="supported-color-schemes" content="light"');
-  // La couleur de page claire figure aussi sur chaque section (bgcolor) au cas où la messagerie retire <body> (§8).
-  expect(html.match(/bgcolor="#F9FAFB"/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
-  // Les liens détectés par iOS Mail gardent la couleur du texte environnant.
   expect(html).toContain('x-apple-data-detectors');
   expect(html).not.toMatch(/linear-gradient|radial-gradient/i);
+  expect(html.match(/<h1\b[^>]*>[^<]+<\/h1>/g)).toHaveLength(1);
   for (const match of html.matchAll(/border-radius\s*:\s*(\d+)px/gi)) {
     expect(Number(match[1])).toBeLessThanOrEqual(8);
   }
@@ -52,11 +45,11 @@ describe('MJML system emails', () => {
       );
 
       assertCommonLayout(en.html, 'en');
-      expect(en.html).toContain('Your GitAudience login code:');
+      expect(en.html).toContain('>Your login code</h1>');
       expect(en.html).toContain('482910');
-      // Fond et texte du bloc de code en ligne (§8).
-      expect(en.html).toMatch(/bgcolor="#E5E6E7"|background-color:#E5E6E7/);
-      expect(en.html).toContain('color:#161616');
+      // Keep the code legible when the mail client strips head styles.
+      expect(en.html).toMatch(/bgcolor="#F4E7D1"|background-color:#F4E7D1/);
+      expect(en.html).toContain('color:#1A1530');
       expect(en.html).toContain('It is valid for 10 minutes, for at most 5 attempts.');
       expect(en.html).toContain('If you did not ask for this code, ignore this email.');
       // No French strings in English email.
@@ -78,7 +71,7 @@ describe('MJML system emails', () => {
       );
 
       assertCommonLayout(fr.html, 'fr');
-      expect(fr.html).toContain('Votre code de connexion GitAudience :');
+      expect(fr.html).toContain('>Votre code de connexion</h1>');
       expect(fr.html).toContain('482910');
       expect(fr.html).toContain('Il est valable 10 minutes, pour 5 essais au plus.');
       expect(fr.html).toContain("Si vous n'avez pas demandé ce code, ignorez cet email.");
@@ -116,10 +109,13 @@ describe('MJML system emails', () => {
       );
 
       assertCommonLayout(en.html, 'en');
-      expect(en.html).toContain('#6A5AF9');
-      expect(en.html).toContain('#5B4BEB');
-      // Bouton au rayon des boutons de la console (6 px, #132).
-      expect(en.html).toMatch(/border-radius:6px;[^"]*background:#6A5AF9/);
+      expect(en.html).toContain('#1A1426');
+      expect(en.html).toContain('#493783');
+      // Keep the button colors and hit area in the rendered markup.
+      expect(en.html).toMatch(/border-radius:6px;[^"]*background:#1A1426/);
+      expect(en.html).toContain('padding:13px 18px');
+      expect(en.html).toContain('line-height:18px');
+      expect(en.html).toContain('>Join GitAudience</h1>');
       expect(en.html).toContain('You are invited to join a GitAudience instance.');
       expect(en.html).toContain('Open this link to log in with a code sent by email:');
       expect(en.html).toContain('The invitation is valid for 7 days.');
@@ -127,8 +123,8 @@ describe('MJML system emails', () => {
       const escapedUrl = 'https://audience.example.test/login?invitation=tok_abc&amp;x=1';
       expect(en.html).toContain(`href="${escapedUrl}"`);
       expect(en.html).toContain(`>${escapedUrl}</a>`);
-      // Couleur du lien de secours en ligne, pas seulement dans <mj-style> (§8).
-      expect(en.html).toContain('style="color:#5B4BEB;text-decoration:underline;word-break:break-all;"');
+      // Keep the fallback URL readable even without head styles.
+      expect(en.html).toContain('style="color:#493783;text-decoration:underline;word-break:break-all;"');
       // No French text.
       expect(en.html).not.toContain('Vous êtes invité');
       expect(en.html).not.toContain('valable 7 jours');
@@ -149,8 +145,9 @@ describe('MJML system emails', () => {
       );
 
       assertCommonLayout(fr.html, 'fr');
-      expect(fr.html).toContain('#6A5AF9');
-      expect(fr.html).toContain('#5B4BEB');
+      expect(fr.html).toContain('#1A1426');
+      expect(fr.html).toContain('#493783');
+      expect(fr.html).toContain('>Rejoignez GitAudience</h1>');
       expect(fr.html).toContain('Vous êtes invité à rejoindre une instance GitAudience.');
       expect(fr.html).toContain('Ouvrez ce lien pour vous connecter avec un code reçu par email :');
       expect(fr.html).toContain("L'invitation est valable 7 jours.");
@@ -189,13 +186,14 @@ describe('MJML system emails', () => {
       );
 
       assertCommonLayout(en.html, 'en');
-      expect(en.html).toContain('#6A5AF9');
-      expect(en.html).toContain('#5B4BEB');
+      expect(en.html).toContain('#1A1426');
+      expect(en.html).toContain('#493783');
+      expect(en.html).toContain('>New GitAudience alert</h1>');
       expect(en.html).toContain('The installation of the App on acme is suspended: no sync.');
-      // Fond, bordure et couleur du lien de secours de l'alerte en ligne (§8).
-      expect(en.html).toMatch(/bgcolor="#FFEDDB"|background-color:#FFEDDB/);
-      expect(en.html).toContain('border:1px solid #FFB667');
-      expect(en.html).toContain('style="color:#5B4BEB;text-decoration:underline;word-break:break-all;"');
+      // Keep the alert panel and fallback URL legible without head styles.
+      expect(en.html).toMatch(/bgcolor="#F4E7D1"|background-color:#F4E7D1/);
+      expect(en.html).toContain('border:1px solid #E3D0B2');
+      expect(en.html).toContain('style="color:#493783;text-decoration:underline;word-break:break-all;"');
       expect(en.html).toContain('See Settings');
       expect(en.html).toContain('href="https://audience.example.test/settings"');
       // No French text.
@@ -216,8 +214,9 @@ describe('MJML system emails', () => {
       );
 
       assertCommonLayout(fr.html, 'fr');
-      expect(fr.html).toContain('#6A5AF9');
-      expect(fr.html).toContain('#5B4BEB');
+      expect(fr.html).toContain('#1A1426');
+      expect(fr.html).toContain('#493783');
+      expect(fr.html).toContain('>Nouvelle alerte GitAudience</h1>');
       expect(fr.html).toContain('L&#39;installation de l&#39;App sur acme est suspendue : aucune sync.');
       expect(fr.html).toContain('Voir Réglages');
       expect(fr.html).toContain('href="https://audience.example.test/settings"');

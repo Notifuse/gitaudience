@@ -1,12 +1,13 @@
-<mj-text padding="0 0 16px 0">
-  __STATIC_INTRO__
-</mj-text>
 <mj-text padding="0 0 20px 0">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#E5E6E7" style="background-color:#E5E6E7;border:1px solid #E5E6E7;border-radius:8px;padding:14px 20px;text-align:center;font-family:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;font-size:24px;font-weight:600;letter-spacing:6px;color:#161616;">__CODE__</td></tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td bgcolor="#F4E7D1" align="left" style="background-color:#F4E7D1;border-radius:6px;padding:14px 18px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,Courier,monospace;font-size:32px;font-weight:700;line-height:42px;letter-spacing:5px;color:#1A1530;">__CODE__</td>
+    </tr>
+  </table>
 </mj-text>
-<mj-text padding="0 0 8px 0" color="#454545" font-size="14px" line-height="22px">
+<mj-text mj-class="muted" padding="0 0 10px">
   __STATIC_VALIDITY__
 </mj-text>
-<mj-text color="#5C5C5C" font-size="12px" line-height="20px">
+<mj-text mj-class="muted small">
   __STATIC_IGNORE__
 </mj-text>

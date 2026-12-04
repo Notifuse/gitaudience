@@ -1,9 +1,13 @@
 <mj-text padding="0 0 20px 0">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#FFEDDB" style="background-color:#FFEDDB;border:1px solid #FFB667;border-radius:8px;padding:12px 14px;color:#161616;font-size:14px;line-height:22px;">__SENTENCE__</td></tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td bgcolor="#F4E7D1" style="background-color:#F4E7D1;border:1px solid #E3D0B2;border-radius:6px;padding:12px 14px;color:#1A1530;font-size:14px;line-height:22px;">__SENTENCE__</td>
+    </tr>
+  </table>
 </mj-text>
 <mj-button href="__LINK__" padding="0 0 16px 0">
   __STATIC_BUTTON__
 </mj-button>
-<mj-text font-size="12px" line-height="20px">
-  <a href="__LINK__" style="color:#5B4BEB;text-decoration:underline;word-break:break-all;">__LINK__</a>
+<mj-text mj-class="small">
+  <a href="__LINK__" style="color:#493783;text-decoration:underline;word-break:break-all;">__LINK__</a>
 </mj-text>
