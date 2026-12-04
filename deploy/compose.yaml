@@ -75,7 +75,7 @@ services:
     logging: *logging
 
   migrate:
-    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.4}}
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.4.0}}
     command: ["migrate"]
     environment:
       PGHOST: postgres
@@ -93,7 +93,7 @@ services:
     logging: *logging
 
   api:
-    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.4}}
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.4.0}}
     command: ["api"]
     environment:
       <<: *app-env
@@ -136,7 +136,7 @@ services:
     logging: *logging
 
   worker:
-    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.4}}
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.4.0}}
     command: ["worker"]
     environment:
       <<: *app-env

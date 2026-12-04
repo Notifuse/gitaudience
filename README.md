@@ -51,16 +51,16 @@ Follow multiple public repositories from one instance. Invite teammates with own
 
 ## Install with Docker
 
-Docker Compose pulls `notifuse/gitaudience:v1.3.4` from [Docker Hub](https://hub.docker.com/r/notifuse/gitaudience) for Linux AMD64 or ARM64. The same image runs migrations, the API and console, and the background worker alongside PostgreSQL 18.
+Docker Compose pulls `notifuse/gitaudience:v1.4.0` from [Docker Hub](https://hub.docker.com/r/notifuse/gitaudience) for Linux AMD64 or ARM64. The same image runs migrations, the API and console, and the background worker alongside PostgreSQL 18.
 
 You'll need Docker Engine 25 or later, Docker Compose 2.24 or later, `curl`, OpenSSL, an SMTP server for sign-in emails, and a domain with an HTTPS reverse proxy. To add a project, you also need permission to create and install a GitHub App on the account that owns the public repository.
 
 ### 1. Download the release files
 
-In an empty directory on your server, download the Compose file and backup script for `v1.3.4`.
+In an empty directory on your server, download the Compose file and backup script for `v1.4.0`.
 
 ```bash
-gitaudience_release=v1.3.4
+gitaudience_release=v1.4.0
 gitaudience_deploy="https://raw.githubusercontent.com/Notifuse/gitaudience/${gitaudience_release}/deploy"
 curl -fsSL "$gitaudience_deploy/compose.yaml" -o compose.yaml
 curl -fsSL "$gitaudience_deploy/backup.sh" -o backup.sh
@@ -74,7 +74,7 @@ Create `.env` next to `compose.yaml`. The commands below generate the two secret
 (
   umask 077
   cat > .env <<EOF_ENV
-GITAUDIENCE_VERSION=v1.3.4
+GITAUDIENCE_VERSION=v1.4.0
 PUBLIC_URL=https://audience.example.com
 ROOT_EMAIL=you@example.com
 API_BIND=127.0.0.1
