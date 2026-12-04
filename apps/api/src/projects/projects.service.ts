@@ -265,6 +265,7 @@ export class ProjectsService {
       ) {
         throw new DomainError('validation', { check: 'onboarding_step' });
       }
+      if (step <= locked.onboardingStep) return;
       if (
         fromCalibration &&
         (completingCalibration || step === PROJECT_ONBOARDING_CALIBRATION_DONE_STEP) &&
