@@ -857,7 +857,7 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
     await expect(page.getByTestId('mcp-launch-prompt')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Copy prompt' })).toHaveCount(0);
 
-    // Switching MCP client after publication warns about draft recalibration, updates generated files, and a round-trip back to Claude drops the draft and restores Claude models without republishing or regressing.
+    // Switching MCP client after publication warns about draft recalibration, updates generated files, and a round-trip back to Claude resets the draft without republishing or regressing.
     await page.getByRole('tab', { name: 'Codex' }).click();
     const codexDialog = page.getByRole('dialog');
     await expect(codexDialog).toContainText(
@@ -884,10 +884,10 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
     expect(claudeCrawlerContent).toContain('model: "opus"');
     expect(claudeCrawlerContent).not.toContain('gpt-6.2-astra');
     const afterClaude = await configOf(page, 'app');
-    // Published v1 had another crawler model (`opus`), so resetting back to Claude defaults keeps a non-null draft while leaving v1 intact.
+    // Published v1 uses the Sonnet choice saved above. Switching back applies the Opus default only to the draft.
     expect(afterClaude.draft?.subagents.crawl.model).toBe('opus');
     expect(afterClaude.published?.version).toBe(1);
-    expect(afterClaude.published?.config.subagents.crawl.model).toBe('opus');
+    expect(afterClaude.published?.config.subagents.crawl.model).toBe('sonnet');
     expect(stepOf('app')).toBe('7');
 
     await continueButton(page).click();
