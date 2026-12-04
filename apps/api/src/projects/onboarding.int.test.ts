@@ -790,7 +790,11 @@ describe('T21.3 & T21.20 onboarding step progression and resumption (2..9)', () 
     }
 
     // Both consoles may finish at once. The result is complete even if the old console sends step 8 last.
-    for (const steps of [[9, 9], [9, 8], [8, 9]]) {
+    for (const steps of [
+      [9, 9],
+      [9, 8],
+      [8, 9],
+    ]) {
       await superuser.query('UPDATE projects SET onboarding_step = 7 WHERE id = $1', [projectId]);
       const responses = await Promise.all(steps.map((step) => putStep(step)));
       expect(responses.map((response) => response.status)).toEqual([200, 200]);
