@@ -794,7 +794,7 @@ describe('T21.3 & T21.20 onboarding step progression and resumption (2..9)', () 
       await superuser.query('UPDATE projects SET onboarding_step = 7 WHERE id = $1', [projectId]);
       const responses = await Promise.all(steps.map((step) => putStep(step)));
       expect(responses.map((response) => response.status)).toEqual([200, 200]);
-      expect(await viewStep()).toBe(9);
+      expect((await projectState()).project?.onboarding_step).toBe(9);
     }
 
     // A repeat submission succeeds even after calibration people have been removed.
