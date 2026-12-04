@@ -29,7 +29,7 @@ DEMO_ENV := set -a && . ./deploy/demo/.env && set +a &&
 LOCAL_IMAGE := gitaudience:local
 
 .PHONY: help setup build playwright-install dev dev-api dev-worker dev-console up down \
-	test-unit test-int test-arch test-e2e perf lint typecheck check-licenses \
+	test-unit test-int coverage-unit coverage-int test-arch test-e2e perf lint typecheck check-licenses \
 	db-generate db-migrate db-reset seed seed-github login-link demo check-fast check check-full not-yet
 
 help: ## List the targets
@@ -78,6 +78,12 @@ test-unit: ## Unit tests (Vitest)
 
 test-int: ## Integration tests (Vitest + Testcontainers, Postgres 18)
 	$(VITEST) --project int
+
+coverage-unit: ## Unit tests with LCOV coverage
+	$(VITEST) --project unit --coverage --coverage.reportsDirectory=coverage/unit
+
+coverage-int: ## Integration tests with LCOV coverage
+	$(VITEST) --project int --coverage --coverage.reportsDirectory=coverage/integration
 
 test-arch: ## Dependency and write-ownership rules (dependency-cruiser)
 	$(VITEST) --project arch

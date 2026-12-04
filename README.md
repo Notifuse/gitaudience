@@ -7,6 +7,7 @@ GitAudience is a self-hosted dashboard for maintainers of public GitHub reposito
 **[Try the live demo](https://demo.gitaudience.com/)** · **[Install with Docker](#install-with-docker)** · **[Read the docs](https://www.gitaudience.com/docs/)**
 
 [![CI](https://github.com/Notifuse/gitaudience/actions/workflows/ci.yml/badge.svg)](https://github.com/Notifuse/gitaudience/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/Notifuse/gitaudience/graph/badge.svg)](https://app.codecov.io/gh/Notifuse/gitaudience)
 [![GitHub release](https://img.shields.io/github/v/release/Notifuse/gitaudience)](https://github.com/Notifuse/gitaudience/releases)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-notifuse%2Fgitaudience-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/notifuse/gitaudience)
 [![License](https://img.shields.io/badge/license-ELv2%20with%20hosting%20permission-blue)](LICENSE)

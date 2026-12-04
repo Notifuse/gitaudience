@@ -1,0 +1,24 @@
+codecov:
+  notify:
+    after_n_builds: 2
+
+coverage:
+  precision: 2
+  round: down
+  range: "60...80.01"
+  status:
+    project:
+      default:
+        target: "80.01%"
+        threshold: "0%"
+        if_not_found: failure
+    patch: false
+
+ignore:
+  - "test/**"
+  - "packages/fixtures/**"
+  - "**/*.test.*"
+  - "**/*.spec.*"
+  - "**/*.d.ts"
+  - "**/locales/**"
+  - "**/dist/**"

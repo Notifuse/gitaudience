@@ -33,6 +33,9 @@ jobs:
     name: Unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -41,12 +44,22 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: make setup
-      - run: make test-unit
+      - run: make coverage-unit
+      - name: Upload unit coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage/unit/lcov.info
+          disable_search: true
+          fail_ci_if_error: true
 
   test-int:
     name: Integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -55,7 +68,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: make setup
-      - run: make test-int
+      - run: make coverage-int
+      - name: Upload integration coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage/integration/lcov.info
+          disable_search: true
+          fail_ci_if_error: true
 
   test-e2e:
     name: End-to-end tests (${{ matrix.group }})

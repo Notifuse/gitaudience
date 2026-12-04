@@ -32,6 +32,12 @@ export default defineConfig({
     __vitest__: { resolve: { conditions } },
   },
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['apps/{api,console}/src/**/*.{ts,tsx}', 'packages/{db,shared}/src/**/*.ts'],
+      exclude: ['**/*.test.*', '**/*.spec.*', '**/*.d.ts', '**/locales/**'],
+      reporter: ['text-summary', 'lcovonly'],
+    },
     projects: [
       {
         extends: true,
