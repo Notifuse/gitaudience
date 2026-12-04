@@ -36,7 +36,7 @@ import type { IdGenerator } from '../infra/ids.js';
 import { ProjectsService } from './projects.service.js';
 
 /**
- * Fiche 21 & Fiche 01 (v17, #123): 8-step project onboarding server flows,
+ * Fiche 21 & Fiche 01 (v17, #123): 7-step project onboarding server flows,
  * mandatory step 2 AI configuration (`POST /api/projects/:slug/onboarding/ai-import`),
  * step 6 initial publication (`POST /api/projects/:slug/onboarding/publish`),
  * step progression (`PUT /api/projects/:slug/onboarding-step`), step 7 sync
@@ -716,19 +716,21 @@ describe('T21.3 & T21.20 onboarding step progression and resumption (2..9)', () 
     expect([pub.status, pub.body]).toEqual([201, { version: 1, onboardingStep: 7 }]);
     expect(await viewStep()).toBe(7);
 
-    // At step 7: 3, 7 and 9 refused (onboarding_step); 6 is a monotonic no-op (never regresses nor republishes); 8 refused until at least one calibration person is processed.
-    for (const refused of [3, 7, 9]) {
+    // At step 7, only completion and the legacy step 8 can advance, and both require calibration.
+    for (const refused of [3, 7]) {
       const answer = await putStep(refused);
       expect([refused, answer.status, answer.body.details]).toEqual([refused, 400, { check: 'onboarding_step' }]);
     }
     expect(projectViewSchema.parse((await putStep(6)).body).onboardingStep).toBe(7);
     expect((await projectState()).versions).toEqual([{ version: 1 }]);
-    const blockedAt7 = await putStep(8);
-    expect([blockedAt7.status, blockedAt7.body.code, blockedAt7.body.details]).toEqual([
-      400,
-      'validation',
-      { check: 'calibration_processed' },
-    ]);
+    for (const step of [8, 9]) {
+      const blockedAt7 = await putStep(step);
+      expect([blockedAt7.status, blockedAt7.body.code, blockedAt7.body.details]).toEqual([
+        400,
+        'validation',
+        { check: 'calibration_processed' },
+      ]);
+    }
     expect(await viewStep()).toBe(7);
 
     await makePersonInState(writer(), 'done', { projectId, calibration: true }, { now: TEST_NOW });
@@ -737,7 +739,8 @@ describe('T21.3 & T21.20 onboarding step progression and resumption (2..9)', () 
     expect(projectViewSchema.parse((await putStep(8)).body).onboardingStep).toBe(8);
     expect((await projectState()).versions).toEqual([{ version: 1 }]);
 
-    // At step 8: 9 accepted; replays of 8 and 9 stay at 9; member can now view project.
+    // A legacy project already at step 8 can complete even if its calibration data was removed.
+    await superuser.query('DELETE FROM people WHERE project_id = $1', [projectId]);
     expect(projectViewSchema.parse((await putStep(9)).body).onboardingStep).toBe(9);
     expect(projectViewSchema.parse((await putStep(8)).body).onboardingStep).toBe(9);
     expect(projectViewSchema.parse((await putStep(9)).body).onboardingStep).toBe(9);
@@ -757,16 +760,16 @@ describe('T21.3 & T21.20 onboarding step progression and resumption (2..9)', () 
     ).rejects.toThrow(/onboarding_step/);
   });
 
-  it('T21.30 step 7 -> 8 refuses without any processed calibration person (including non-calibration or other project), accepts for each processed state (done, to_review, skipped, error), and allows replay at 8 or 9', async () => {
+  it('T21.30 direct completion from calibration requires a processed calibration person in this project, accepts all processed states, and allows replays', async () => {
     await resetConfig(superuser, 6, projectId);
     const rev = await putDraft(api, owner, draftOf(), SLUG);
     expect((await publishStep6(rev)).status).toBe(201);
 
-    // Pending calibration person, processed non-calibration person on same project, and processed calibration person on another project do NOT unlock step 8.
+    // Pending calibration person, processed non-calibration person on same project, and processed calibration person on another project do not unlock completion.
     await makePerson(writer(), { projectId, calibration: true }, { now: TEST_NOW });
     await makePersonInState(writer(), 'done', { projectId, calibration: false }, { now: TEST_NOW });
     await makePersonInState(writer(), 'done', { projectId: otherProjectId, calibration: true }, { now: TEST_NOW });
-    const refused = await putStep(8);
+    const refused = await putStep(9);
     expect([refused.status, refused.body.code, refused.body.details]).toEqual([
       400,
       'validation',
@@ -774,23 +777,21 @@ describe('T21.3 & T21.20 onboarding step progression and resumption (2..9)', () 
     ]);
     expect((await projectState()).project?.onboarding_step).toBe(7);
 
-    // Each of the 4 processed states unlocks step 7 -> 8.
+    // Each of the four processed states unlocks completion.
     for (const state of ['done', 'to_review', 'skipped', 'error'] as const) {
       await superuser.query('DELETE FROM people WHERE project_id = $1', [projectId]);
       await superuser.query('UPDATE projects SET onboarding_step = 7 WHERE id = $1', [projectId]);
       await makePerson(writer(), { projectId, calibration: true }, { now: TEST_NOW });
-      expect((await putStep(8)).status, `${state}: before`).toBe(400);
+      expect((await putStep(9)).status, `${state}: before`).toBe(400);
 
       await makePersonInState(writer(), state, { projectId, calibration: true }, { now: TEST_NOW });
-      const accepted = await putStep(8);
-      expect([state, accepted.status, projectViewSchema.parse(accepted.body).onboardingStep]).toEqual([state, 200, 8]);
+      const accepted = await putStep(9);
+      expect([state, accepted.status, projectViewSchema.parse(accepted.body).onboardingStep]).toEqual([state, 200, 9]);
     }
 
-    // Replaying step 8 once already at 8 or 9 stays 200 even if calibration people were removed later.
+    // A repeat submission succeeds even after calibration people have been removed.
     await superuser.query('DELETE FROM people WHERE project_id = $1', [projectId]);
-    expect(projectViewSchema.parse((await putStep(8)).body).onboardingStep).toBe(8);
     expect(projectViewSchema.parse((await putStep(9)).body).onboardingStep).toBe(9);
-    expect(projectViewSchema.parse((await putStep(8)).body).onboardingStep).toBe(9);
   });
 });
 

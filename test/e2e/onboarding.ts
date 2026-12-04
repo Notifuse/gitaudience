@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { z } from 'zod';
 import { scalar } from './stack.js';
 
-/** Shared helpers for v17 8-step project onboarding journeys (fiche 21). */
+/** Shared helpers for v17 7-step project onboarding journeys (fiche 21). */
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 

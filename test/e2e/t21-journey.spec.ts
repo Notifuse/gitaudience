@@ -23,7 +23,7 @@ import { scalar } from './stack.js';
  * `E2E_SUITE=journey`): login via Mailpit, step 1 `/projects/new`, mandatory
  * AI import step 2, steps 3..8 on `/p/:slug/onboarding`, then `/p/app/`.
  */
-test('T21.1 complete v17 8-step journey from an empty database to the dashboard (fake GitHub, Mailpit): EN|FR header, initial focus, single public repo, AI goals + mandatory AI import, competitors, research, evaluation, MCP publish, calibration, highlighted reports; ends with config v1, two profiles v1, ai_goals and onboarding_step = 9', async ({
+test('T21.1 complete v17 7-step journey from an empty database to the dashboard (fake GitHub, Mailpit): EN|FR header, initial focus, single public repo, AI goals + mandatory AI import, competitors, research, evaluation, MCP publish and calibration; ends with config v1, two profiles v1, ai_goals and onboarding_step = 9', async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -121,7 +121,8 @@ test('T21.1 complete v17 8-step journey from an empty database to the dashboard 
   await expect(page.getByRole('progressbar', { name: 'Calibration' })).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveCount(2);
   await expect(page.getByText(`0 / ${PEOPLE} stargazers processed`)).toBeVisible();
-  await expect(continueButton(page)).toBeDisabled();
+  const openDashboard = page.getByRole('button', { name: 'Open the dashboard' });
+  await expect(openDashboard).toBeDisabled();
   await expect(
     page.getByText(
       'Launch your agent with the prompt above; you can continue as soon as it has processed a first person.',
@@ -132,16 +133,21 @@ test('T21.1 complete v17 8-step journey from an empty database to the dashboard 
   expect(agentRun.refused).toEqual([]);
   expect(agentRun.saved).toHaveLength(1);
   await expect(page.getByText(`1 / ${PEOPLE} stargazers processed`)).toBeVisible({ timeout: 20_000 });
-  await expect(continueButton(page)).toBeEnabled();
-  await continueButton(page).click();
-
-  // Step 8: Highlighted reports, then open the dashboard.
-  await expectStep(page, 8, 'Highlighted reports', 'app');
-  await page.getByRole('button', { name: 'Open the dashboard' }).click();
+  await expect(openDashboard).toBeEnabled();
+  await expect(page.getByText('Highlighted reports', { exact: true })).toHaveCount(0);
+  const completed = page.waitForRequest(
+    (request) => request.method() === 'PUT' && request.url().endsWith('/app/onboarding-step'),
+  );
+  await openDashboard.click();
+  expect((await completed).postDataJSON()).toEqual({ step: 9 });
   await expect(page).toHaveURL(/\/p\/app\/?$/);
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
 
   expect(stepOf('app')).toBe('9');
+  expect(scalar(`SELECT highlighted_reports FROM projects WHERE slug = 'app'`)).toBe(
+    '["fact:roles", "overlap", "companies"]',
+  );
+  await expect(page.getByRole('button', { name: 'Customize' })).toBeVisible();
   expect(scalar(`SELECT ai_goals FROM projects WHERE slug = 'app'`)).toBe('{customers,community}');
   const state = await configOf(page, 'app');
   expect(state.published?.version).toBe(1);

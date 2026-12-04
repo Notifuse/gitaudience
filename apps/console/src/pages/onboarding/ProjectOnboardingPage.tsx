@@ -30,14 +30,13 @@ import { isDemoMode, projectShortName } from '../../projects/tabs.js';
 import { AiConfigStep } from './AiConfigStep.js';
 import { CompetitorsStep } from './CompetitorsStep.js';
 import { EvaluationStep } from './EvaluationStep.js';
-import { HighlightedReportsStep } from './HighlightedReportsStep.js';
 import { McpStep } from './McpStep.js';
 import { ResearchStep } from './ResearchStep.js';
 import { SyncStep } from './SyncStep.js';
 import { Banner, small, WizardChrome } from './ui.js';
 
 /**
- * Steps 2 to 8 of project onboarding (`/p/:slug/onboarding`, fiche 21, #123):
+ * Steps 2 to 7 of project onboarding (`/p/:slug/onboarding`, fiche 21, #123):
  * Owner-only full-screen wizard inside `WizardChrome`, resuming cleanly at the
  * server's `projects.onboarding_step` with `DraftSync` protection.
  */
@@ -296,7 +295,11 @@ export function ProjectOnboardingPage({ slug }: { slug: string }) {
   };
 
   const handleFinish = async () => {
-    await setServerStep.mutateAsync(ONBOARDING_DONE);
+    try {
+      await setServerStep.mutateAsync(ONBOARDING_DONE);
+    } catch {
+      return; // The calibration step shows the mutation error.
+    }
     await refreshProject(queryClient, slug);
     await navigate({ to: '/p/$slug', params: { slug } });
   };
@@ -400,17 +403,9 @@ export function ProjectOnboardingPage({ slug }: { slug: string }) {
             <SyncStep
               project={project}
               onPrevious={onPrevious}
-              onContinue={() => void goTo(8, true)}
-              advancing={setServerStep.isPending}
-            />
-          ) : activeStep === 8 ? (
-            <HighlightedReportsStep
-              project={project}
-              config={config}
-              onProjectUpdated={(next: ProjectView) => queryClient.setQueryData(projectQuery(slug).queryKey, next)}
-              onPrevious={onPrevious}
-              onFinish={handleFinish}
+              onFinish={() => void handleFinish()}
               finishing={setServerStep.isPending}
+              finishError={setServerStep.error}
             />
           ) : (
             <AiConfigStep

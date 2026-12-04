@@ -2,12 +2,13 @@ import { AGENT_CLIENT_CATALOG, enrichmentPrompt, type ProjectView } from '@gitau
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Button, Skeleton } from 'antd';
+import { errorMessage } from '../../api/client.js';
 import { LaunchPromptBlock } from '../../components/LaunchPromptBlock.js';
 import { normalizeConsoleLocale } from '../../i18n/locale.js';
 import {
   calibrationProgressRow,
   calibrationWaitingState,
-  canContinueFromCalibration,
+  canOpenDashboardFromCalibration,
   ownRepoProgressRow,
   toolsBanner,
 } from '../../onboarding/sync.js';
@@ -27,13 +28,15 @@ import { Banner, box, h1, h2, muted, small, tagGreen } from './ui.js';
 export function SyncStep({
   project,
   onPrevious,
-  onContinue,
-  advancing,
+  onFinish,
+  finishing,
+  finishError,
 }: {
   project: ProjectView;
   onPrevious?: () => void;
-  onContinue: () => void;
-  advancing: boolean;
+  onFinish: () => void;
+  finishing: boolean;
+  finishError?: unknown;
 }) {
   const { i18n } = useLingui();
   const locale = normalizeConsoleLocale(i18n.locale);
@@ -44,7 +47,7 @@ export function SyncStep({
   const ownRow = view === undefined ? null : ownRepoProgressRow(view);
   const calibrationRow = view === undefined ? null : calibrationProgressRow(view);
   const waitingState = view === undefined ? null : calibrationWaitingState(view);
-  const canContinue = canContinueFromCalibration(view, project.onboardingStep);
+  const canOpenDashboard = canOpenDashboardFromCalibration(view, project.onboardingStep);
   const tools = toolsBanner(project);
   const prompt = enrichmentPrompt(project.slug, locale, {
     client: project.agentClient,
@@ -175,8 +178,16 @@ export function SyncStep({
         </Banner>
       ) : null}
 
+      {finishError === undefined || finishError === null ? null : (
+        <Banner kind="warn">
+          <span className={small}>
+            {errorMessage(finishError, locale) ?? <Trans>Something went wrong. Try again.</Trans>}
+          </span>
+        </Banner>
+      )}
+
       <div className="flex flex-col gap-2 pt-1">
-        {!canContinue && view?.calibrationDrawn ? (
+        {!canOpenDashboard && view?.calibrationDrawn ? (
           <span className={`${small} ${muted} text-right`}>
             <Trans>
               Launch your agent with the prompt above; you can continue as soon as it has processed a first person.
@@ -191,8 +202,8 @@ export function SyncStep({
               <Trans>Previous</Trans>
             </Button>
           )}
-          <Button type="primary" disabled={!canContinue} loading={advancing} onClick={onContinue}>
-            <Trans>Continue</Trans>
+          <Button type="primary" disabled={!canOpenDashboard} loading={finishing} onClick={onFinish}>
+            <Trans>Open the dashboard</Trans>
           </Button>
         </div>
       </div>

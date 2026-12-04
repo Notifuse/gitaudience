@@ -105,7 +105,7 @@ function renderStep(
   qc.setQueryData(onboardingProgressQuery(project.slug).queryKey, progress);
   qc.setQueryData(alertsQuery(project.slug).queryKey, { alerts });
   return render(
-    <SyncStep project={project} onPrevious={onPrevious} onContinue={() => undefined} advancing={false} />,
+    <SyncStep project={project} onPrevious={onPrevious} onFinish={() => undefined} finishing={false} />,
     qc,
   );
 }
@@ -185,8 +185,8 @@ describe('SyncProgressRow and SyncStep — step 7 « Calibrage » (fiche 21)', (
     expect(html).toContain('Calibration will be drawn automatically once the first stargazer pass finishes.');
     expect(html).not.toContain('data-testid="mcp-launch-prompt"');
     expect(html).not.toContain('Copy prompt');
-    expect(html).toContain('Continue');
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Continue(?:<\/span>)?<\/button>/);
+    expect(html).toContain('Open the dashboard');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Open the dashboard(?:<\/span>)?<\/button>/);
     expect(html).not.toContain('>Back<');
 
     const withPrevious = renderStep(makeProject(), makeProgress(), [], () => undefined);
@@ -326,7 +326,7 @@ describe('SyncProgressRow and SyncStep — step 7 « Calibrage » (fiche 21)', (
     expect(complete).not.toContain('ga-progress-indeterminate');
   });
 
-  it('T21.29 SyncStep disables Continue with waiting hint at N = 0 and enables Continue without hint as soon as N >= 1 (or when already at step 8)', () => {
+  it('T21.29 SyncStep disables Open the dashboard with waiting hint at N = 0 and enables it without hint as soon as N >= 1 (or when already at step 8)', () => {
     const waiting = renderStep(
       makeProject({ onboardingStep: 7 }),
       makeProgress({
@@ -342,7 +342,7 @@ describe('SyncProgressRow and SyncStep — step 7 « Calibrage » (fiche 21)', (
     expect(waiting).toContain(
       'Launch your agent with the prompt above; you can continue as soon as it has processed a first person.',
     );
-    expect(waiting).toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Continue(?:<\/span>)?<\/button>/);
+    expect(waiting).toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Open the dashboard(?:<\/span>)?<\/button>/);
     expect(waiting).not.toContain('You can continue right away.');
 
     const unlocked = renderStep(
@@ -359,9 +359,9 @@ describe('SyncProgressRow and SyncStep — step 7 « Calibrage » (fiche 21)', (
     expect(unlocked).not.toContain(
       'Launch your agent with the prompt above; you can continue as soon as it has processed a first person.',
     );
-    expect(unlocked).not.toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Continue(?:<\/span>)?<\/button>/);
+    expect(unlocked).not.toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Open the dashboard(?:<\/span>)?<\/button>/);
 
-    // Revisiting step 7 from step 8 keeps Continue enabled.
+    // Revisiting step 7 from step 8 keeps the dashboard button enabled.
     const revisiting = renderStep(
       makeProject({ onboardingStep: 8 }),
       makeProgress({
@@ -370,15 +370,15 @@ describe('SyncProgressRow and SyncStep — step 7 « Calibrage » (fiche 21)', (
         calibrationCount: 50,
       }),
     );
-    expect(revisiting).not.toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Continue(?:<\/span>)?<\/button>/);
+    expect(revisiting).not.toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Open the dashboard(?:<\/span>)?<\/button>/);
   });
 
-  it('T21.29 SyncStep distinguishes empty eligible pool on complete pass from pending draw (unique > suspects) and incomplete/failed passes, while keeping Continue disabled', () => {
+  it('T21.29 SyncStep distinguishes empty eligible pool on complete pass from pending draw (unique > suspects) and incomplete/failed passes, while keeping the dashboard button disabled', () => {
     const emptyMsg =
       'No eligible stargazer found yet. After a future sync, GitAudience can draw the calibration sample if someone is eligible. You can continue once your agent has processed the first person in the sample.';
     const waitingMsg = 'Calibration will be drawn automatically once the first stargazer pass finishes.';
 
-    // 1. Complete pass + 0 non-suspect stargazers (0 unique or all suspects) → empty-pool message, Continue disabled.
+    // 1. Complete pass + 0 non-suspect stargazers (0 unique or all suspects) → empty-pool message, the dashboard button disabled.
     for (const people of [
       { unique: 0, suspects: 0 },
       { unique: 4, suspects: 4 },
@@ -393,7 +393,7 @@ describe('SyncProgressRow and SyncStep — step 7 « Calibrage » (fiche 21)', (
       );
       expect(html).toContain(emptyMsg);
       expect(html).not.toContain(waitingMsg);
-      expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Continue(?:<\/span>)?<\/button>/);
+      expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:<span>)?Open the dashboard(?:<\/span>)?<\/button>/);
     }
 
     // 2. Complete pass + non-suspect stargazer present (draw asynchronous) → neutral waiting message, NOT empty-pool.

@@ -17,7 +17,7 @@ export function projectShortName(repoFullName: string): string {
   return slash >= 0 ? repoFullName.slice(slash + 1) : repoFullName;
 }
 
-/** Whether a project is still going through its 8-step onboarding (`onboardingStep < 9`). */
+/** Whether a project is still going through its 7-step onboarding (`onboardingStep < 9`). */
 export function isProjectInSetup(project: Pick<ProjectSummaryView, 'onboardingStep'>): boolean {
   return project.onboardingStep < ONBOARDING_DONE;
 }

@@ -1,5 +1,4 @@
 import {
-  ONBOARDING_DONE,
   ONBOARDING_PUBLISHED_STEP,
   PROJECT_ONBOARDING_PUBLISH_FROM_STEP,
   PROJECT_ONBOARDING_START,
@@ -11,11 +10,11 @@ export const FIRST_PROJECT_STEP = PROJECT_ONBOARDING_START;
 /** Step 6 (« Agent MCP »): stays reopenable after publication (steps 2..5 stay closed). */
 export const POST_PUBLISH_FIRST_STEP = PROJECT_ONBOARDING_PUBLISH_FROM_STEP;
 
-/** Last step of the 8-step project onboarding (step 8: Highlighted reports; 9 = done). */
-export const LAST_STEP = ONBOARDING_DONE - 1;
+/** Calibration is the final visible step. A stored step 8 resumes here. */
+const LAST_STEP = ONBOARDING_PUBLISHED_STEP;
 
 export interface OpeningInput {
-  /** `projects.onboarding_step` (2..8, 9 once finished). */
+  /** `projects.onboarding_step` (2..7, legacy 8, 9 once finished). */
   reached: number;
   /** A version of the configuration is published. */
   published: boolean;
@@ -27,7 +26,7 @@ export interface OpeningInput {
 
 /**
  * The step `/p/:slug/onboarding` opens on (v17, fiche 21, #123):
- * - Once published (7 or 8), stays on that post-publication step (never returns to 2..6);
+ * - Once published, resumes at calibration;
  * - Before publication (2..6):
  *   - steps 3, 4, 5, 6 without a draft return to step 2 (mandatory AI config);
  *   - step 6 with a draft that cannot publish returns to step 5 (Evaluation).
@@ -43,9 +42,9 @@ export function openingStep(input: OpeningInput): number {
 
 /**
  * Steps shown as reachable in the left step column of `/p/:slug/onboarding`
- * (steps 2..8; step 1 is already completed as the project exists):
+ * (steps 2..7; step 1 is already completed as the project exists):
  * - Before publication: 2..top;
- * - From step 7 onwards (v1 published): step 6 (« Agent MCP ») plus post-publication steps reached (6..top);
+ * - After publication: step 6 (MCP agent) and step 7 (Calibration);
  *   steps 2..5 remain closed.
  */
 export function reachableSteps(reached: number, shown: number): number[] {
@@ -65,7 +64,7 @@ export interface StepPrerequisites {
  * Steps clickable in the left column of `/p/:slug/onboarding` (fiche 21):
  * - Step 2 is always open before publication;
  * - Steps 3..6 require a draft before publication;
- * - Once published, steps 6, 7 (and 8 when reached) stay navigable between themselves while steps 2..5 stay closed.
+ * - Once published, steps 6 and 7 stay navigable while steps 2..5 stay closed.
  */
 export function openableSteps(reached: number, shown: number, prerequisites: StepPrerequisites): number[] {
   const { published, hasDraft } = prerequisites;
@@ -91,8 +90,8 @@ export function previousOpenableStep(activeStep: number, openable: readonly numb
 /**
  * Reconciles the displayed step when a project transitions to published (e.g.
  * published in another tab while this tab was on step 2..5): closed steps 2..5
- * advance to the reached post-publication step (7 or 8), while steps 6..8 stay
- * untouched so deliberate reopening of step 6 or navigation between 6/7/8 holds.
+ * advance to calibration, while steps 6 and 7 stay untouched so a deliberate
+ * return to step 6 is preserved.
  */
 export function reconcileStepOnPublish(currentStep: number | null, reached: number): number | null {
   if (currentStep === null || currentStep >= POST_PUBLISH_FIRST_STEP) return currentStep;

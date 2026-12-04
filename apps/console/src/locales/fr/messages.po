@@ -1474,10 +1474,6 @@ msgstr "Choisissez un repo GitHub public"
 msgid "Choose at least one fact or value. The agent uses your selection to score stargazers against this profile."
 msgstr "Choisissez au moins un fait ou une valeur : l'agent note ce profil d'après votre sélection."
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
-msgid "Choose which cards appear on your project dashboard. You can change them later from the dashboard."
-msgstr "Choisissez les cartes affichées sur le tableau de bord du projet. Vous pourrez les modifier ensuite depuis le tableau de bord."
-
 #: src/components/McpClientTabs.tsx
 msgid "Choose your agent"
 msgstr "Choisir votre agent"
@@ -1732,7 +1728,6 @@ msgstr "Contient le texte…"
 #: src/pages/onboarding/EvaluationStep.tsx
 #: src/pages/onboarding/McpStep.tsx
 #: src/pages/onboarding/ResearchStep.tsx
-#: src/pages/onboarding/SyncStep.tsx
 msgid "Continue"
 msgstr "Continuer"
 
@@ -1871,10 +1866,6 @@ msgstr "Impossible d'enregistrer le brouillon. Réessayez."
 #: src/pages/onboarding/McpStep.tsx
 msgid "Could not save the MCP server name."
 msgstr "Impossible d'enregistrer le nom du serveur MCP."
-
-#: src/pages/onboarding/HighlightedReportsStep.tsx
-msgid "Could not save your selection. Try again."
-msgstr "Impossible d'enregistrer votre sélection. Réessayez."
 
 #: src/pages/onboarding/NewProjectPage.tsx
 msgid "Could not start GitHub App creation."
@@ -2939,8 +2930,6 @@ msgid "highlighted report {key} removed"
 msgstr "rapport mis en avant {key} supprimé"
 
 #: src/pages/instructions/InstructionsAiImportModal.tsx
-#: src/pages/onboarding/HighlightedReportsStep.tsx
-#: src/pages/onboarding/ui.tsx
 #: src/pages/reports/DashboardPage.tsx
 msgid "Highlighted reports"
 msgstr "Rapports mis en avant"
@@ -4229,7 +4218,7 @@ msgstr "Ouvrir dans Stargazers"
 msgid "Open on GitHub"
 msgstr "Ouvrir sur GitHub"
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
+#: src/pages/onboarding/SyncStep.tsx
 msgid "Open the dashboard"
 msgstr "Ouvrir le tableau de bord"
 
@@ -4299,7 +4288,6 @@ msgstr "sur 30 jours"
 msgid "over 90 days"
 msgstr "sur 90 jours"
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
 #: src/pages/reports/DashboardPage.tsx
 msgid "Overlap with compared repos"
 msgstr "Recoupement avec les repos comparés"
@@ -4509,7 +4497,6 @@ msgstr "Pré-remplie selon vos objectifs sélectionnés. Vous pouvez ajuster ce 
 
 #: src/pages/onboarding/CompetitorsStep.tsx
 #: src/pages/onboarding/EvaluationStep.tsx
-#: src/pages/onboarding/HighlightedReportsStep.tsx
 #: src/pages/onboarding/McpStep.tsx
 #: src/pages/onboarding/ResearchStep.tsx
 #: src/pages/onboarding/SyncStep.tsx
@@ -5421,6 +5408,7 @@ msgstr "Base réduite : moins de {REPORT_MIN_GROUP} stargazers enrichis sur ce t
 #: src/pages/instructions/ProfilesCard.tsx
 #: src/pages/LoginPage.tsx
 #: src/pages/onboarding/SubagentsDrawer.tsx
+#: src/pages/onboarding/SyncStep.tsx
 #: src/pages/reports/ProfilePage.tsx
 #: src/pages/settings/ui.tsx
 msgid "Something went wrong. Try again."
@@ -6286,7 +6274,6 @@ msgstr "Jetons"
 msgid "Too many active filters at once."
 msgstr "Trop de filtres actifs à la fois."
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
 #: src/pages/reports/DashboardPage.tsx
 msgid "Top companies"
 msgstr "Top entreprises"

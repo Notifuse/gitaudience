@@ -45,6 +45,7 @@ import {
   type HighlightedReport,
   PROJECT_ONBOARDING_AI_IMPORT_STEP,
   PROJECT_ONBOARDING_CALIBRATION_DONE_STEP,
+  PROJECT_ONBOARDING_DONE,
   PROJECT_ONBOARDING_PUBLISHED_STEP,
   type ProjectDeleteView,
   type ProjectListView,
@@ -251,25 +252,22 @@ export class ProjectsService {
     if (!updated) throw new DomainError('not_found');
   }
 
-  /**
-   * Advances `projects.onboarding_step` (`PUT /api/projects/:slug/onboarding-step`,
-   * fiche 21): monotonic, one step at a time, refusing `3` (written by
-   * `ai-import` only), `7` (written by `publish` only), and `7 -> 8` until at
-   * least one calibration person of the project has been processed (T21.30).
-   */
+  /** Advances onboarding. Finishing directly after calibration uses the same check as the legacy step 8. */
   async changeOnboardingStep(projectId: number, step: number): Promise<ProjectView> {
     await this.uow.run(async ({ tx }) => {
       const locked = await this.lockForOnboarding(tx, projectId);
+      const fromCalibration = locked.onboardingStep === PROJECT_ONBOARDING_PUBLISHED_STEP;
+      const completingCalibration = fromCalibration && step === PROJECT_ONBOARDING_DONE;
       if (
         step === PROJECT_ONBOARDING_AI_IMPORT_STEP ||
         step === PROJECT_ONBOARDING_PUBLISHED_STEP ||
-        step > locked.onboardingStep + 1
+        (step > locked.onboardingStep + 1 && !completingCalibration)
       ) {
         throw new DomainError('validation', { check: 'onboarding_step' });
       }
       if (
-        step === PROJECT_ONBOARDING_CALIBRATION_DONE_STEP &&
-        locked.onboardingStep === PROJECT_ONBOARDING_PUBLISHED_STEP &&
+        fromCalibration &&
+        (completingCalibration || step === PROJECT_ONBOARDING_CALIBRATION_DONE_STEP) &&
         !(await hasProcessedCalibrationPerson(tx, projectId))
       ) {
         throw new DomainError('validation', { check: 'calibration_processed' });

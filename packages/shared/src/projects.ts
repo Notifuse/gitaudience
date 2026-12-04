@@ -8,7 +8,7 @@ import { enrichmentPhases, syncRunStatuses } from './sync.js';
  * Multi-project model (v17, model §2.1, fiche 24, #115, #117, #123):
  * deterministic derivation and validation of `projects.slug` (1..48 chars,
  * 6 reserved slugs), `projects.mcp_server_name` (1..56 chars, no `__`),
- * cumulative AI goals (`projects.ai_goals`), and 8-step project onboarding
+ * cumulative AI goals (`projects.ai_goals`), and 7-step project onboarding
  * (`2..9`, `PROJECT_ONBOARDING_DONE = 9`).
  */
 
@@ -175,12 +175,13 @@ export const aiGoalsSchema = z
  * - step 1 creates the project at `onboarding_step = 2` (`PROJECT_ONBOARDING_START`);
  * - step 2 AI import writes `3` (`PROJECT_ONBOARDING_AI_IMPORT_STEP`);
  * - step 6 (`PROJECT_ONBOARDING_PUBLISH_FROM_STEP`) publication writes `7` (`PROJECT_ONBOARDING_PUBLISHED_STEP`);
- * - step 8 completion writes `9` (`PROJECT_ONBOARDING_DONE`).
+ * - calibration completion writes `9` (`PROJECT_ONBOARDING_DONE`).
  */
 export const PROJECT_ONBOARDING_START = 2;
 export const PROJECT_ONBOARDING_AI_IMPORT_STEP = 3;
 export const PROJECT_ONBOARDING_PUBLISH_FROM_STEP = 6;
 export const PROJECT_ONBOARDING_PUBLISHED_STEP = 7;
+/** Legacy post-calibration state, accepted when resuming older projects and sessions. */
 export const PROJECT_ONBOARDING_CALIBRATION_DONE_STEP = 8;
 export const PROJECT_ONBOARDING_DONE = 9;
 

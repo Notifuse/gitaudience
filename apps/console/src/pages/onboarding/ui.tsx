@@ -128,7 +128,7 @@ export function quoted(locale: string, name: string): string {
 }
 
 /**
- * Habillage plein écran du parcours en 8 étapes sur fond photo :
+ * Full-screen layout for the 7-step onboarding :
  * colonne des étapes en `base-200`, contenu principal en `base-100`, bordure 0,5 px `btn-border`.
  */
 export function WizardChrome({
@@ -164,7 +164,6 @@ export function WizardChrome({
     { n: 5, title: t`Evaluation` },
     { n: 6, title: t`MCP agent` },
     { n: 7, title: t`Calibration` },
-    { n: 8, title: t`Highlighted reports` },
   ];
 
   return (

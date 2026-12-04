@@ -71,8 +71,11 @@ export function calibrationProgressRow(view: OnboardingProgressView): Calibratio
   };
 }
 
-/** True when step 7 « Continue » is enabled: at least 1 calibration person processed (or step >= 8 already reached). */
-export function canContinueFromCalibration(view: OnboardingProgressView | undefined, onboardingStep: number): boolean {
+/** Calibration requires one processed person. Legacy step 8 already passed this check. */
+export function canOpenDashboardFromCalibration(
+  view: OnboardingProgressView | undefined,
+  onboardingStep: number,
+): boolean {
   if (onboardingStep >= PROJECT_ONBOARDING_CALIBRATION_DONE_STEP) return true;
   if (view === undefined) return false;
   return view.calibrationProgress.processed >= 1;

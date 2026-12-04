@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calibrationProgressRow,
   calibrationWaitingState,
-  canContinueFromCalibration,
+  canOpenDashboardFromCalibration,
   highlightedChoices,
   ownRepoProgressRow,
   toggleHighlighted,
@@ -193,10 +193,10 @@ describe('step 7 « Calibrage » (v17, fiche 21)', () => {
     });
   });
 
-  it('T21.29 canContinueFromCalibration requires at least 1 processed person at step 7 and allows revisiting from step 8', () => {
-    expect(canContinueFromCalibration(undefined, 7)).toBe(false);
-    expect(canContinueFromCalibration(progress(), 7)).toBe(false);
-    expect(canContinueFromCalibration(progress({ calibrationDrawn: true, calibrationCount: 50 }), 7)).toBe(false);
+  it('T21.29 canOpenDashboardFromCalibration requires at least 1 processed person at step 7 and allows revisiting from step 8', () => {
+    expect(canOpenDashboardFromCalibration(undefined, 7)).toBe(false);
+    expect(canOpenDashboardFromCalibration(progress(), 7)).toBe(false);
+    expect(canOpenDashboardFromCalibration(progress({ calibrationDrawn: true, calibrationCount: 50 }), 7)).toBe(false);
 
     for (const breakdown of [
       { processed: 1, enriched: 1, toReview: 0, skipped: 0, error: 0 },
@@ -205,7 +205,7 @@ describe('step 7 « Calibrage » (v17, fiche 21)', () => {
       { processed: 1, enriched: 0, toReview: 0, skipped: 0, error: 1 },
     ]) {
       expect(
-        canContinueFromCalibration(
+        canOpenDashboardFromCalibration(
           progress({ calibrationDrawn: true, calibrationCount: 50, calibrationProgress: breakdown }),
           7,
         ),
@@ -214,7 +214,7 @@ describe('step 7 « Calibrage » (v17, fiche 21)', () => {
     }
 
     // Already at step 8 (revisiting step 7 via Back): Continue remains active.
-    expect(canContinueFromCalibration(progress(), 8)).toBe(true);
+    expect(canOpenDashboardFromCalibration(progress(), 8)).toBe(true);
   });
 
   it('T21.29 calibrationWaitingState distinguishes drawn, complete-empty-pool (unique - suspects <= 0), complete-waiting (unique > suspects), and running/incomplete/failed', () => {

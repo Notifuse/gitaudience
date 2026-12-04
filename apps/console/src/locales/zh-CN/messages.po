@@ -1474,10 +1474,6 @@ msgstr "选择一个公开的 GitHub 仓库"
 msgid "Choose at least one fact or value. The agent uses your selection to score stargazers against this profile."
 msgstr "请至少选择一条事实或一个值，代理将据此为 stargazer 进行该画像评分。"
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
-msgid "Choose which cards appear on your project dashboard. You can change them later from the dashboard."
-msgstr "选择项目仪表盘上显示的卡片，之后也可以随时在仪表盘中调整。"
-
 #: src/components/McpClientTabs.tsx
 msgid "Choose your agent"
 msgstr "选择代理"
@@ -1732,7 +1728,6 @@ msgstr "包含文本…"
 #: src/pages/onboarding/EvaluationStep.tsx
 #: src/pages/onboarding/McpStep.tsx
 #: src/pages/onboarding/ResearchStep.tsx
-#: src/pages/onboarding/SyncStep.tsx
 msgid "Continue"
 msgstr "继续"
 
@@ -1871,10 +1866,6 @@ msgstr "无法保存草稿，请重试。"
 #: src/pages/onboarding/McpStep.tsx
 msgid "Could not save the MCP server name."
 msgstr "无法保存 MCP 服务器名称。"
-
-#: src/pages/onboarding/HighlightedReportsStep.tsx
-msgid "Could not save your selection. Try again."
-msgstr "无法保存您的选择，请重试。"
 
 #: src/pages/onboarding/NewProjectPage.tsx
 msgid "Could not start GitHub App creation."
@@ -2939,8 +2930,6 @@ msgid "highlighted report {key} removed"
 msgstr "已移除重点报告 {key}"
 
 #: src/pages/instructions/InstructionsAiImportModal.tsx
-#: src/pages/onboarding/HighlightedReportsStep.tsx
-#: src/pages/onboarding/ui.tsx
 #: src/pages/reports/DashboardPage.tsx
 msgid "Highlighted reports"
 msgstr "重点报告"
@@ -4229,7 +4218,7 @@ msgstr "在 Stargazers 中打开"
 msgid "Open on GitHub"
 msgstr "在 GitHub 上打开"
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
+#: src/pages/onboarding/SyncStep.tsx
 msgid "Open the dashboard"
 msgstr "打开仪表盘"
 
@@ -4299,7 +4288,6 @@ msgstr "30 天内"
 msgid "over 90 days"
 msgstr "90 天内"
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
 #: src/pages/reports/DashboardPage.tsx
 msgid "Overlap with compared repos"
 msgstr "与对比仓库的重叠"
@@ -4509,7 +4497,6 @@ msgstr "已根据您选择的目标预先填写。您现在即可调整该评估
 
 #: src/pages/onboarding/CompetitorsStep.tsx
 #: src/pages/onboarding/EvaluationStep.tsx
-#: src/pages/onboarding/HighlightedReportsStep.tsx
 #: src/pages/onboarding/McpStep.tsx
 #: src/pages/onboarding/ResearchStep.tsx
 #: src/pages/onboarding/SyncStep.tsx
@@ -5421,6 +5408,7 @@ msgstr "样本较少：本季度已补全的 stargazer 少于 {REPORT_MIN_GROUP}
 #: src/pages/instructions/ProfilesCard.tsx
 #: src/pages/LoginPage.tsx
 #: src/pages/onboarding/SubagentsDrawer.tsx
+#: src/pages/onboarding/SyncStep.tsx
 #: src/pages/reports/ProfilePage.tsx
 #: src/pages/settings/ui.tsx
 msgid "Something went wrong. Try again."
@@ -6286,7 +6274,6 @@ msgstr "令牌"
 msgid "Too many active filters at once."
 msgstr "同时启用的筛选条件过多。"
 
-#: src/pages/onboarding/HighlightedReportsStep.tsx
 #: src/pages/reports/DashboardPage.tsx
 msgid "Top companies"
 msgstr "热门公司"

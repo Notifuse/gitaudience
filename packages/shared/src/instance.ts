@@ -97,7 +97,7 @@ export type SettingsAboutView = z.infer<typeof settingsAboutViewSchema>;
 
 /**
  * Body of `PUT /api/projects/:slug/onboarding-step` (fiche 21, #112, #123):
- * « Continuer » of a step writes the next one, step 8 writes 9 (`ONBOARDING_DONE`).
+ * « Continuer » of a step writes the next one, opening the dashboard from calibration writes 9 (`ONBOARDING_DONE`).
  */
 export const onboardingStepChangeSchema = z.strictObject({ step: z.number().int().min(1).max(ONBOARDING_DONE) });
 export type OnboardingStepChange = z.infer<typeof onboardingStepChangeSchema>;
@@ -105,7 +105,7 @@ export type OnboardingStepChange = z.infer<typeof onboardingStepChangeSchema>;
 /**
  * The step the publication of step 6 writes (fiche 21, v17 #110, #112, #123):
  * `PUT /api/projects/:slug/onboarding-step` never writes 7 directly, writes 8
- * only once 7 is reached, and writes 9 (`ONBOARDING_DONE`) once 8 is reached.
+ * for older clients once calibration is valid, and writes 9 (`ONBOARDING_DONE`) directly from calibration or from legacy step 8.
  */
 export const ONBOARDING_PUBLISHED_STEP = PROJECT_ONBOARDING_PUBLISHED_STEP;
 

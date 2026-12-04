@@ -30,7 +30,7 @@ import {
 import { logIn, scalar } from './stack.js';
 
 /**
- * Project creation and 8-step onboarding v17 (fiche 21, #115, #116, #117, #123)
+ * Project creation and 7-step onboarding v17 (fiche 21, #115, #116, #117, #123)
  * on its own Docker stack started from an empty database.
  * Covers T21.5, T21.9, T21.8, T21.13, T21.15, T21.19, T21.10, T21.7, T21.25,
  * T21.21, T21.24, T21.18, T21.22, T21.2, T21.26, and T21.27.
@@ -59,7 +59,7 @@ const IMPORT_ALT_RELYING = {
   ],
 };
 
-test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () => {
+test.describe('Ajout de projet et onboarding en 7 étapes (fiche 21, v17)', () => {
   test.describe.configure({ mode: 'serial' });
   let agentToken: string | undefined;
 
@@ -830,7 +830,7 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
     expect(scalar('SELECT count(*) FROM target_profiles')).toBe('2');
   });
 
-  test('T21.22 & T21.2 steps 7 and 8: Calibration (own_repo + live calibration bar, no starred lists bar or limit card, Continue disabled at N = 0 and refused by API, step 6 reopenable via Previous or nav without republishing, enabled after fake agent processes 1st person, nav blocks 1..5), step 8 pre-checked from goals, toggle writes projects.highlighted_reports, Previous to 7 does not regress, Open the dashboard writes 9', async ({
+  test('T21.22 & T21.2 Calibration gates the dashboard, reopens step 6 without publishing again, and resumes a legacy step 8 on calibration', async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -904,7 +904,7 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
       await expect(page.getByTestId('mcp-launch-prompt')).toHaveCount(0);
     }
 
-    // Wait for calibration draw: bar at 0 / PEOPLE, Continue disabled with waiting hint, API refuses step 8.
+    // Wait for calibration draw: bar at 0 / PEOPLE, the dashboard action is disabled and the API refuses completion.
     await expect(page.getByText(`Calibration ready (${PEOPLE} stargazers drawn).`)).toBeVisible({ timeout: 60_000 });
     // The prompt of the chosen client in the prompt block of the console, copied to the clipboard.
     const launchPrompt = page.getByTestId('mcp-launch-prompt');
@@ -919,24 +919,25 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
     await expect(page.getByRole('progressbar')).toHaveCount(2);
     await expect(page.getByText(`0 / ${PEOPLE} stargazers processed`)).toBeVisible();
     await expect(page.getByText('0 enriched · 0 to review · 0 skipped · 0 in error')).toBeVisible();
-    await expect(continueButton(page)).toBeDisabled();
+    const openDashboard = page.getByRole('button', { name: 'Open the dashboard' });
+    await expect(openDashboard).toBeDisabled();
     await expect(
       page.getByText(
         'Launch your agent with the prompt above; you can continue as soon as it has processed a first person.',
       ),
     ).toBeVisible();
 
-    const refusedStep8 = await page.request.put('/api/projects/app/onboarding-step', {
+    const refusedCompletion = await page.request.put('/api/projects/app/onboarding-step', {
       headers: ORIGIN,
-      data: { step: 8 },
+      data: { step: 9 },
     });
-    expect(refusedStep8.status()).toBe(400);
-    expect(await refusedStep8.json()).toMatchObject({
+    expect(refusedCompletion.status()).toBe(400);
+    expect(await refusedCompletion.json()).toMatchObject({
       code: 'validation',
       details: { check: 'calibration_processed' },
     });
 
-    // Run fake MCP agent on 1 calibration person -> bar updates live to 1 / PEOPLE and unlocks Continue.
+    // Run fake MCP agent on 1 calibration person -> bar updates live to 1 / PEOPLE and unlocks the dashboard.
     expect(agentToken).toBeDefined();
     const agentRun = runFakeAgent(agentToken ?? '', 1);
     expect(agentRun.refused).toEqual([]);
@@ -948,46 +949,28 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
         'Launch your agent with the prompt above; you can continue as soon as it has processed a first person.',
       ),
     ).toHaveCount(0);
-    await expect(continueButton(page)).toBeEnabled();
+    await expect(openDashboard).toBeEnabled();
 
-    await continueButton(page).click();
-    await expectStep(page, 8, 'Highlighted reports', 'app');
-    // Nav permits returning to steps 6 and 7 (never 1..5).
-    const navButtons = page
-      .getByRole('navigation', { name: 'Setup steps' })
-      .getByRole('button')
-      .filter({ hasNotText: 'Delete this project' });
-    await expect(navButtons).toHaveCount(2);
-    await expect(navButtons.nth(0)).toContainText('MCP agent');
-    await expect(navButtons.nth(1)).toContainText('Calibration');
-
-    // Highlighted reports pre-checked from customers + community goals (fact:roles, overlap, companies; #128 drops evolution & geo).
-    await expect(page.getByRole('checkbox', { name: 'Geography' })).toHaveCount(0);
-    await expect(page.getByRole('checkbox', { name: /Cumulative stars|Star growth/ })).toHaveCount(0);
-    await expect(page.getByRole('checkbox', { name: 'Overlap with compared repos' })).toBeChecked();
-    await expect(page.getByRole('checkbox', { name: 'Top companies' })).toBeChecked();
-
-    // Unchecking all keeps [] without creating a new config version.
-    const boxes = page.getByRole('checkbox');
-    const count = await boxes.count();
-    for (let i = 0; i < count; i += 1) {
-      if (await boxes.nth(i).isChecked()) await boxes.nth(i).uncheck();
-    }
-    await expect
-      .poll(() => scalar(`SELECT highlighted_reports FROM projects WHERE slug = 'app'`), { timeout: 10_000 })
-      .toBe('[]');
-    expect(scalar('SELECT count(*) FROM config_versions')).toBe('1');
-
-    // Previous from step 8 returns to step 7 without regressing onboarding_step = 8; reload returns to step 8.
-    await page.getByRole('button', { name: 'Previous', exact: true }).click();
-    await expectStep(page, 7, 'Calibration', 'app', 8);
+    // An older console could have already saved step 8 and customized the cards.
+    const saveReports = await page.request.put('/api/projects/app/highlighted-reports', {
+      headers: ORIGIN,
+      data: { highlighted_reports: ['companies'] },
+    });
+    expect(saveReports.ok()).toBe(true);
+    const legacyStep = await page.request.put('/api/projects/app/onboarding-step', {
+      headers: ORIGIN,
+      data: { step: 8 },
+    });
+    expect(legacyStep.ok()).toBe(true);
     await page.reload();
-    await expectStep(page, 8, 'Highlighted reports', 'app', 8);
-
-    // Open the dashboard writes onboarding_step = 9 and navigates to /p/app/.
-    await page.getByRole('button', { name: 'Open the dashboard' }).click();
+    await expectStep(page, 7, 'Calibration', 'app', 8);
+    await expect(page.getByText('Highlighted reports', { exact: true })).toHaveCount(0);
+    await expect(openDashboard).toBeEnabled();
+    await openDashboard.click();
     await expect(page).toHaveURL(/\/p\/app\/?$/);
     expect(stepOf('app')).toBe('9');
+    expect(scalar(`SELECT highlighted_reports FROM projects WHERE slug = 'app'`)).toBe('["companies"]');
+    expect(scalar('SELECT count(*) FROM config_versions')).toBe('1');
     await page.goto('/p/app/onboarding');
     await expect(page).toHaveURL(/\/p\/app\/?$/);
 
