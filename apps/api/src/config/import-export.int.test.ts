@@ -302,7 +302,10 @@ describe('T16.34 GET /api/projects/:slug/config/export (#146)', () => {
     );
     await superuser.query(`UPDATE projects SET agent_client = 'codex' WHERE id = $1`, [projectId]);
     const codex = await exportOf();
-    expect([codex.agent_client, codex.subagents.crawl]).toEqual(['codex', { model: 'gpt-6.2-sol', effort: 'medium' }]);
+    expect([codex.agent_client, codex.subagents.crawl]).toEqual([
+      'codex',
+      { model: 'gpt-6.2-astra', effort: 'medium' },
+    ]);
     await superuser.query(`UPDATE projects SET agent_client = 'agy' WHERE id = $1`, [projectId]);
     expect((await exportOf()).subagents.crawl).toEqual({ model: 'pro' });
   });
@@ -395,7 +398,7 @@ describe('T16.32 POST /api/projects/:slug/config/draft/import after the first pu
     const light = { crawl: { model: 'haiku' }, decision: { model: 'opus' }, parallel: 3, web_search: false };
     await imported({ subagents: light });
     expect((await stored()).config_draft?.subagents).toEqual({
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'opus' },
       parallel: 3,
       web_search: false,
@@ -820,7 +823,7 @@ describe('T16.35 round trip: export, then import (#146)', () => {
           client === 'claude'
             ? custom.subagents
             : {
-                crawl: { model: 'gpt-6.2-sol', effort: 'medium' },
+                crawl: { model: 'gpt-6.2-astra', effort: 'medium' },
                 decision: { model: 'gpt-6.2-astra', effort: 'medium' },
                 parallel: 5,
                 web_search: false,

@@ -807,15 +807,15 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
     await expect(parallel.locator('output')).toHaveText('3');
     // Model by segments from the catalog of Claude Code, the recommended one marked.
     const crawlModel = drawer.getByRole('group', { name: 'Model of the crawl sub-agent' });
-    const sonnet = crawlModel.getByRole('button', { name: /^Sonnet/ });
-    await expect(sonnet).toHaveAttribute('aria-pressed', 'true');
-    await expect(sonnet).toHaveAttribute('data-recommended', 'true');
-    await expect(drawer.getByText('Recommended: Sonnet · medium')).toBeVisible();
-    await crawlModel.getByRole('button', { name: /^Opus/ }).click();
+    const opus = crawlModel.getByRole('button', { name: /^Opus/ });
+    await expect(opus).toHaveAttribute('aria-pressed', 'true');
+    await expect(opus).toHaveAttribute('data-recommended', 'true');
+    await expect(drawer.getByText('Recommended: Opus · medium')).toHaveCount(2);
+    await crawlModel.getByRole('button', { name: /^Sonnet/ }).click();
     await drawer.getByRole('button', { name: 'Save' }).click();
     await expect
       .poll(async () => (await configOf(page, 'app')).draft?.subagents, { timeout: 10_000 })
-      .toMatchObject({ crawl: { model: 'opus' }, parallel: 3 });
+      .toMatchObject({ crawl: { model: 'sonnet' }, parallel: 3 });
 
     // Still no launch prompt once connected, before publication.
     await expect(page.getByTestId('mcp-launch-prompt')).toHaveCount(0);
@@ -866,9 +866,9 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
     await codexDialog.getByRole('button', { name: 'Switch to Codex' }).click();
     await expect(codexDialog).toBeHidden();
     const codexCrawlerLink = await agentFileLink(page, 'ga-prod-crawler.toml');
-    expect(await downloadText(page, codexCrawlerLink)).toContain('gpt-6.2-sol');
+    expect(await downloadText(page, codexCrawlerLink)).toContain('gpt-6.2-astra');
     const afterCodex = await configOf(page, 'app');
-    expect(afterCodex.draft?.subagents.crawl.model).toBe('gpt-6.2-sol');
+    expect(afterCodex.draft?.subagents.crawl.model).toBe('gpt-6.2-astra');
     expect(afterCodex.published?.version).toBe(1);
     expect(stepOf('app')).toBe('7');
 
@@ -881,11 +881,11 @@ test.describe('Ajout de projet et onboarding en 8 étapes (fiche 21, v17)', () =
     await expect(claudeDialog).toBeHidden();
     const claudeCrawlerLink = await agentFileLink(page, 'ga-prod-crawler.md');
     const claudeCrawlerContent = await downloadText(page, claudeCrawlerLink);
-    expect(claudeCrawlerContent).toContain('model: "sonnet"');
-    expect(claudeCrawlerContent).not.toContain('gpt-6.2-sol');
+    expect(claudeCrawlerContent).toContain('model: "opus"');
+    expect(claudeCrawlerContent).not.toContain('gpt-6.2-astra');
     const afterClaude = await configOf(page, 'app');
     // Published v1 had another crawler model (`opus`), so resetting back to Claude defaults keeps a non-null draft while leaving v1 intact.
-    expect(afterClaude.draft?.subagents.crawl.model).toBe('sonnet');
+    expect(afterClaude.draft?.subagents.crawl.model).toBe('opus');
     expect(afterClaude.published?.version).toBe(1);
     expect(afterClaude.published?.config.subagents.crawl.model).toBe('opus');
     expect(stepOf('app')).toBe('7');

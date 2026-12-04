@@ -562,7 +562,7 @@ export function McpClientTabs({
             result={<Trans>Run it again for new stargazers</Trans>}
             help={<Trans>Paste this prompt into {spec.label}. Run it again whenever new stargazers arrive.</Trans>}
           >
-            <LaunchPromptBlock prompt={promptText} clientLabel={spec.label} />
+            <LaunchPromptBlock prompt={promptText} client={activeClient} />
           </SetupStep>
         </ol>
         {switchModal}
@@ -725,7 +725,7 @@ export function McpClientTabs({
           <span className={`${small} ${muted}`}>
             <Trans>No agent file is needed for a read-only token. Ask {spec.label}:</Trans>
           </span>
-          <LaunchPromptBlock prompt={promptText} clientLabel={spec.label} />
+          <LaunchPromptBlock prompt={promptText} client={activeClient} readOnly />
         </section>
       ) : null}
 

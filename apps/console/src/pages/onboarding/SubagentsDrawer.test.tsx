@@ -76,7 +76,7 @@ describe('Sub-agent settings drawer of the onboarding (identite-graphique §4.10
     expect(html).toMatch(/<output[^>]*>7<\/output>/);
     // Model and effort by segments, the draft values checked (maquette « Sous-agents »).
     expect(html).not.toContain('<input');
-    expect(html).toMatch(/aria-pressed="true" data-value="sonnet"/);
+    expect(html).toMatch(/aria-pressed="true" data-value="opus"/);
   });
 
   it('T16.29 T22.20 saves a light model typed by hand as the default of its role for the client of the project, after checking it (#142, R5)', () => {
@@ -90,7 +90,7 @@ describe('Sub-agent settings drawer of the onboarding (identite-graphique §4.10
     });
     const claude = subagentsOfForm(form, 'claude');
     expect(claude.success && claude.data).toMatchObject({
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'opus', effort: 'medium' },
     });
     expect(subagentsOfForm({ ...form, crawlEffort: 'low\ntools: Bash' }, 'claude').success).toBe(false);

@@ -119,7 +119,7 @@ export function SyncStep({
                   <span className={small}>
                     <Trans>Ask {clientLabel}:</Trans>
                   </span>
-                  <LaunchPromptBlock prompt={prompt} clientLabel={clientLabel} />
+                  <LaunchPromptBlock prompt={prompt} client={project.agentClient} />
                 </div>
                 <span className={small}>
                   <Trans>The agent enriches these people first; starred lists keep syncing in the background.</Trans>

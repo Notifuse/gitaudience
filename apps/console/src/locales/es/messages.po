@@ -282,10 +282,6 @@ msgstr "{0}: los subagentes se ejecutan sin aislamiento estricto de herramientas
 msgid "{chosen, plural, one {Relaunch the # selected case?} other {Relaunch the # selected cases?}}"
 msgstr "{chosen, plural, one {¿Relanzar el # caso seleccionado?} other {¿Relanzar los # casos seleccionados?}}"
 
-#: src/components/SubagentFields.tsx
-msgid "{clientName} sub-agent files take no effort: pass <0>agy --effort</0> when starting a session."
-msgstr "El esfuerzo no se configura en los archivos de subagentes de {clientName}: usa <0>agy --effort</0> al iniciar una sesión."
-
 #: src/pages/companies/panel.tsx
 msgid "{companies, plural, one {{name}: # company} other {{name}: # companies}}"
 msgstr "{companies, plural, one {{name}: # empresa} other {{name}: # empresas}}"
@@ -5526,6 +5522,10 @@ msgstr "Repositorios con estrella"
 #: src/pages/settings/SettingsCompetitorsPage.tsx
 msgid "Stars"
 msgstr "Estrellas"
+
+#: src/components/LaunchPromptBlock.tsx
+msgid "Start Antigravity with <0>agy --effort medium</0> to use medium reasoning for the session."
+msgstr "Inicia Antigravity con <0>agy --effort medium</0> para usar un esfuerzo de razonamiento medio durante la sesión."
 
 #: src/components/McpClientTabs.tsx
 msgid "Start the enrichment"

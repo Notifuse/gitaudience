@@ -2,7 +2,7 @@
 name: gitaudience-crawler
 description: Reads the public pages about one GitAudience stargazer and saves a dossier sorted by page through the GitAudience MCP server.
 tools: WebFetch, WebSearch, mcp__gitaudience__get_person, mcp__gitaudience__save_dossier
-model: "sonnet"
+model: "opus"
 effort: "medium"
 ---
 

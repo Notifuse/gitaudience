@@ -30,15 +30,15 @@ describe('the sub-agent files after a publication (Agent instructions, Settings 
   it('a model or an effort changed changes the files; the parallelism, spaces or a retired light model read as its default do not', () => {
     const base = subagents();
     expect(subagentFilesChanged(base, subagents({ parallel: 9 }))).toBe(false);
-    expect(subagentFilesChanged(base, subagents({ crawl: { model: ' sonnet ', effort: 'medium' } }))).toBe(false);
+    expect(subagentFilesChanged(base, subagents({ crawl: { model: ' opus ', effort: 'medium' } }))).toBe(false);
     expect(subagentFilesChanged(base, subagents({ crawl: { model: 'haiku', effort: 'low' } }), 'claude')).toBe(false);
-    expect(subagentFilesChanged(base, subagents({ crawl: { model: 'opus', effort: 'medium' } }))).toBe(true);
+    expect(subagentFilesChanged(base, subagents({ crawl: { model: 'sonnet', effort: 'medium' } }))).toBe(true);
     expect(subagentFilesChanged(base, subagents({ decision: { model: 'opus', effort: 'high' } }))).toBe(true);
     expect(subagentFilesChanged(base, subagents({ decision: { model: 'opus' } }))).toBe(true);
   });
 
   it('the banners follow the state: draft changed against the published version, then models changed by the publication until « Done »', () => {
-    const published = { version: 4, subagents: subagents({ crawl: { model: 'opus', effort: 'medium' } }) };
+    const published = { version: 4, subagents: subagents({ crawl: { model: 'sonnet', effort: 'medium' } }) };
     const previous = subagents();
     // Nothing changed anywhere.
     expect(

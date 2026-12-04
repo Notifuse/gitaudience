@@ -80,11 +80,10 @@ describe('Sub-agent form: model and effort by segments (fiche 16, fiche 22, #125
 
   it('T22.20 T16.29 the recommended value of each role (its default) is marked by a dot, with the line « Recommended: … »', () => {
     const html = fields('claude', { crawl: { model: 'opus', effort: 'high' }, decision: DEFAULT_SUBAGENTS.decision });
-    expect(recommended(html, 'Model of the crawl sub-agent')).toBe('sonnet');
+    expect(recommended(html, 'Model of the crawl sub-agent')).toBe('opus');
     expect(recommended(html, 'Effort of the crawl sub-agent')).toBe('medium');
     expect(recommended(html, 'Model of the decision sub-agent')).toBe('opus');
-    expect(html).toContain('Recommended: Sonnet · medium');
-    expect(html).toContain('Recommended: Opus · medium');
+    expect(html.match(/Recommended: Opus · medium/g)).toHaveLength(2);
     const codex = fields('codex');
     expect(segments(codex, 'Model of the crawl sub-agent').map((item) => item.value)).toEqual([
       'gpt-6.2-sol',
@@ -95,7 +94,8 @@ describe('Sub-agent form: model and effort by segments (fiche 16, fiche 22, #125
       'gpt-6-astra',
     ]);
     expect(recommended(codex, 'Model of the decision sub-agent')).toBe('gpt-6.2-astra');
-    expect(codex).toContain('Recommended: GPT-6.2 Sol · medium');
+    expect(recommended(codex, 'Model of the crawl sub-agent')).toBe('gpt-6.2-astra');
+    expect(codex.match(/Recommended: GPT-6.2 Astra · medium/g)).toHaveLength(2);
   });
 
   it('T22.20 Antigravity: no effort segment (its sub-agent files take none), the agy --effort hint, Pro recommended', () => {
@@ -104,7 +104,7 @@ describe('Sub-agent form: model and effort by segments (fiche 16, fiche 22, #125
     expect(segments(html, 'Effort of the crawl sub-agent')).toEqual([]);
     expect(segments(html, 'Effort of the decision sub-agent')).toEqual([]);
     expect(html).not.toContain('Effort of the');
-    expect(html).toContain('agy --effort');
+    expect(html).toContain('agy --effort medium');
     expect(html).toContain('Recommended: Pro');
     expect(html).not.toContain('Recommended: Pro ·');
   });
@@ -130,7 +130,7 @@ describe('Sub-agent form: model and effort by segments (fiche 16, fiche 22, #125
   it('a setting that differs from the published version is outlined and marked « modified », the others not', () => {
     const html = fields(
       'claude',
-      { crawl: { model: 'opus', effort: 'medium' }, decision: DEFAULT_SUBAGENTS.decision },
+      { crawl: { model: 'sonnet', effort: 'medium' }, decision: DEFAULT_SUBAGENTS.decision },
       DEFAULT_SUBAGENTS,
     );
     expect(html.match(/>modified</g)).toHaveLength(1);

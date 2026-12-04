@@ -334,7 +334,7 @@ describe('T16.31 planProfiles and pendingChanges (#146)', () => {
     const subagents = { ...DEFAULT_SUBAGENTS, crawl: { model: 'haiku' }, parallel: 2 };
     expect(importIntoDraft({ subagents }, base).subagents).toEqual({
       ...subagents,
-      crawl: { model: 'gpt-6.2-sol', effort: 'medium' },
+      crawl: { model: 'gpt-6.2-astra', effort: 'medium' },
       decision: { model: 'opus', effort: 'medium' },
     });
     expect(importIntoDraft({ subagents, agent_client: 'claude' }, base).subagents).toEqual(published.subagents);

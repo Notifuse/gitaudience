@@ -960,7 +960,7 @@ describe('T22.19 per-project agent_client (PUT /api/projects/:slug/agent-client,
     );
     const published = await configState('orbit');
     expect(published.published?.config.subagents).toEqual({
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'gpt-6.2-astra', effort: 'medium' },
       parallel: 4,
       web_search: false,
@@ -991,7 +991,7 @@ describe('T22.19 per-project agent_client (PUT /api/projects/:slug/agent-client,
       `UPDATE projects SET config_draft = jsonb_set(config_draft, '{subagents}', $1::jsonb) WHERE id = $2`,
       [JSON.stringify({ ...retired, parallel: 6, web_search: false }), orbit.id],
     );
-    expect((await configState('orbit')).draft?.subagents.crawl).toEqual({ model: 'sonnet', effort: 'medium' });
+    expect((await configState('orbit')).draft?.subagents.crawl).toEqual({ model: 'opus', effort: 'medium' });
     const publish = await api.request('POST', '/api/projects/orbit/config/publish', {
       cookie: owner,
       body: { draft_revision: revision },

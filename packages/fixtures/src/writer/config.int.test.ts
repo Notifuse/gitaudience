@@ -21,7 +21,7 @@ afterAll(async () => {
 });
 
 describe('T23.28 target profiles of the world (#107), persisted', () => {
-  it('T23.28 primary project orbit publishes P1 to P4 with v2; secondary project beacon stays on v1 with P1 to P3; GENERATOR_VERSION is 34', async () => {
+  it('T23.28 primary project orbit publishes P1 to P4 with v2; secondary project beacon stays on v1 with P1 to P3; GENERATOR_VERSION is 35', async () => {
     const sql = db.pool('superuser');
     const { rows: projectRows } = await sql.query<{ id: number; slug: string }>(
       'SELECT id, slug FROM projects ORDER BY id',
@@ -91,7 +91,7 @@ describe('T23.28 target profiles of the world (#107), persisted', () => {
     const published = storedConfigSchema.parse(settings[0]?.config);
     // #142: the configurations of the world carry the default models of the sub-agents, never a light model.
     expect(settings[0]?.config).toMatchObject({
-      subagents: { crawl: { model: 'sonnet', effort: 'medium' }, decision: { model: 'opus', effort: 'medium' } },
+      subagents: { crawl: { model: 'opus', effort: 'medium' }, decision: { model: 'opus', effort: 'medium' } },
     });
     for (const name of active.map((row) => row.name)) {
       const current = versions.filter((item) => item.name === name).at(-1);
@@ -107,7 +107,7 @@ describe('T23.28 target profiles of the world (#107), persisted', () => {
       { name: worldProfiles.p2.name, archived_at: null },
       { name: worldProfiles.p3.name, archived_at: null },
     ]);
-    expect(GENERATOR_VERSION).toBe(34);
+    expect(GENERATOR_VERSION).toBe(35);
   });
 });
 

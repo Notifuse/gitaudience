@@ -370,7 +370,7 @@ describe('T16.11 cumulative AI goals, combined instructions and highlighted repo
     expect(aiGoalsSchema.safeParse(['customers', 'customers']).success).toBe(false);
     expect(aiGoalsSchema.parse(['community', 'customers'])).toEqual(['customers', 'community']);
     expect(DEFAULT_SUBAGENTS).toEqual({
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'opus', effort: 'medium' },
       parallel: 5,
       web_search: false,

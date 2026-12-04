@@ -79,7 +79,7 @@ export const AGENT_CLIENT_CATALOG: Readonly<Record<AgentClient, AgentClientSpec>
     ],
     efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
     defaults: {
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'opus', effort: 'medium' },
     },
   },
@@ -102,7 +102,7 @@ export const AGENT_CLIENT_CATALOG: Readonly<Record<AgentClient, AgentClientSpec>
     ],
     efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
     defaults: {
-      crawl: { model: 'gpt-6.2-sol', effort: 'medium' },
+      crawl: { model: 'gpt-6.2-astra', effort: 'medium' },
       decision: { model: 'gpt-6.2-astra', effort: 'medium' },
     },
   },

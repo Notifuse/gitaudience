@@ -1,5 +1,6 @@
 import { AGENT_CLIENT_CATALOG, type AgentClient, configBounds, type SubagentRole } from '@gitaudience/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { AntigravityEffortHint } from './LaunchPromptBlock.js';
 import { boxBorder, muted, segmentGroup, segmentItem, segmentItemActive, small } from './ui.js';
 
 const box = `flex min-w-0 flex-col gap-3.5 rounded-box ${boxBorder} bg-base-200 px-4 py-3.5`;
@@ -145,7 +146,6 @@ export function SubagentFields({
   const { t } = useLingui();
   const effortLabel = useEffortLabel();
   const spec = AGENT_CLIENT_CATALOG[agentClient];
-  const clientName = spec.label;
   const models: Option[] = spec.models.map((model) =>
     model.id === 'inherit' ? { id: model.id, label: t({ message: 'Inherit', context: 'sub-agent model' }) } : model,
   );
@@ -225,14 +225,7 @@ export function SubagentFields({
         {agent('crawl', crawl)}
         {agent('decision', decision)}
       </div>
-      {spec.supportsSubagentEffort ? null : (
-        <span className={`${small} ${muted}`}>
-          <Trans>
-            {clientName} sub-agent files take no effort: pass <code className="font-mono">agy --effort</code> when
-            starting a session.
-          </Trans>
-        </span>
-      )}
+      {spec.supportsSubagentEffort ? null : <AntigravityEffortHint />}
     </div>
   );
 }

@@ -35,13 +35,13 @@ describe('T16.29 MCP client catalog and subagent defaults (model §2.1, §4.7, �
 
     expect(defaultSubagentsFor('claude')).toEqual(DEFAULT_SUBAGENTS);
     expect(defaultSubagentsFor('claude')).toEqual({
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'opus', effort: 'medium' },
       parallel: 5,
       web_search: false,
     });
     expect(defaultSubagentsFor('codex', 3)).toEqual({
-      crawl: { model: 'gpt-6.2-sol', effort: 'medium' },
+      crawl: { model: 'gpt-6.2-astra', effort: 'medium' },
       decision: { model: 'gpt-6.2-astra', effort: 'medium' },
       parallel: 3,
       web_search: false,
@@ -95,7 +95,7 @@ describe('T16.29 MCP client catalog and subagent defaults (model §2.1, §4.7, �
       web_search: false,
     };
     const expected = {
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'gpt-6.2-astra', effort: 'medium' },
       parallel: 3,
       web_search: false,
@@ -106,8 +106,10 @@ describe('T16.29 MCP client catalog and subagent defaults (model §2.1, §4.7, �
       crawl: { model: 'pro' },
       decision: { model: 'opus' },
     });
-    const untouched = defaultSubagentsFor('codex', 2);
-    expect(replaceRetiredModels(untouched)).toEqual(untouched);
+    const priorClaude = { ...defaultSubagentsFor('claude', 2), crawl: { model: 'sonnet', effort: 'medium' } };
+    expect(replaceRetiredModels(priorClaude, 'claude')).toBe(priorClaude);
+    const priorCodex = { ...defaultSubagentsFor('codex', 2), crawl: { model: 'gpt-6.2-sol', effort: 'medium' } };
+    expect(replaceRetiredModels(priorCodex, 'codex')).toBe(priorCodex);
 
     const config = {
       project: { summary: 'Open source tool.' },
@@ -142,7 +144,7 @@ describe('T16.29 MCP client catalog and subagent defaults (model §2.1, §4.7, �
     };
     expect(replaceRetiredModels(stored, 'codex')).toEqual({
       ...stored,
-      crawl: { model: 'gpt-6.2-sol', effort: 'medium' },
+      crawl: { model: 'gpt-6.2-astra', effort: 'medium' },
       decision: { model: 'gpt-6.2-astra', effort: 'medium' },
     });
     expect(replaceRetiredModels(stored, 'agy')).toEqual({
@@ -152,13 +154,13 @@ describe('T16.29 MCP client catalog and subagent defaults (model §2.1, §4.7, �
     });
     expect(replaceRetiredModels(stored, 'claude')).toEqual({
       ...stored,
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'opus', effort: 'medium' },
     });
     // The schema of a project validates first, then replaces for its client.
     expect(subagentsSchemaFor('agy').parse({ ...stored, crawl: { model: 'flash' } }).crawl).toEqual({ model: 'pro' });
     expect(subagentsSchemaFor('claude').parse({ ...stored, crawl: { model: 'flash' } }).crawl).toEqual({
-      model: 'sonnet',
+      model: 'opus',
       effort: 'medium',
     });
     expect(subagentsSchemaFor('claude').safeParse({ ...stored, crawl: { model: 'haiku\ntools: Bash' } }).success).toBe(

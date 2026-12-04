@@ -1138,7 +1138,7 @@ describe('review of step 3: the sources of an import (fiche 16)', () => {
     const draft = (await stored()).config_draft;
     expect(draft?.instructions).toBe('Old draft.');
     expect(draft?.subagents).toEqual({
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'sonnet', effort: 'medium' },
       parallel: 2,
       web_search: false,
@@ -1154,7 +1154,7 @@ describe('review of step 3: the sources of an import (fiche 16)', () => {
     });
     expect(answer.status, JSON.stringify(answer.body)).toBe(200);
     expect((await stored()).config_draft?.subagents).toEqual({
-      crawl: { model: 'sonnet', effort: 'medium' },
+      crawl: { model: 'opus', effort: 'medium' },
       decision: { model: 'opus', effort: 'medium' },
       parallel: 4,
       web_search: false,

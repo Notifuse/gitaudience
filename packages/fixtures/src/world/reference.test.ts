@@ -234,6 +234,12 @@ const REFERENCE: Record<number, Record<FixtureScenario, string>> = {
     demo: '654e2af2441d3762abe488bf79921cd30297bc170e58034e032a15d679fcdced',
     perf: '4f4b2d64dcccbb6a4bc6f56e01def8d8ca53fb79ccb2333773f8f97f0585a75d',
   },
+  // The same draws; the written configuration uses Opus for the research agent.
+  35: {
+    dev: '3a9ce2895293b2e54e0735752444327aaf9d8b295f00ce71cf1759e4f465d038',
+    demo: 'a4b33805e0a7ff6a7bccdc11ced398126083551f5c1a3f52a47cd1bf54d072bd',
+    perf: '5806554cd9997e94cd376f024f56f82f27e92b6a2cbe6a3ee8528d8ab30bc697',
+  },
 };
 
 const NOW = new Date('2026-11-18T00:00:00.000Z');

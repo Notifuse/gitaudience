@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { type AgentClient, agentClientSchema, replaceRetiredModels } from './agent-clients.js';
+import {
+  type AgentClient,
+  agentClientSchema,
+  DEFAULT_AGENT_CLIENT,
+  defaultSubagentsFor,
+  replaceRetiredModels,
+} from './agent-clients.js';
 import type { MemberLocale } from './auth.js';
 import { parseRepoFullName } from './github.js';
 import { type HighlightedReport, highlightedReportsSchema } from './instance.js';
@@ -1175,12 +1181,7 @@ export function factTypeChanges(
 }
 
 /** Default sub-agent settings used at step 2 AI import (model §4.8, fiche 16). */
-export const DEFAULT_SUBAGENTS: Subagents = {
-  crawl: { model: 'sonnet', effort: 'medium' },
-  decision: { model: 'opus', effort: 'medium' },
-  parallel: 5,
-  web_search: false,
-};
+export const DEFAULT_SUBAGENTS: Subagents = defaultSubagentsFor(DEFAULT_AGENT_CLIENT);
 
 /**
  * Per-goal bullets for « Ce qui compte pour nous » / « What matters to us »

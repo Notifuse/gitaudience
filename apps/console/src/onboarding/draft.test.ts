@@ -198,23 +198,23 @@ describe('the draft of the onboarding (v17, fiches 16 & 21)', () => {
 
     // After publication, step 1: Claude -> Codex creates server draft with Codex defaults.
     const afterCodex = step6SubagentsConfig(true, null, { draft: codexDraft, published });
-    expect(afterCodex?.subagents.crawl.model).toBe('gpt-6.2-sol');
+    expect(afterCodex?.subagents.crawl.model).toBe('gpt-6.2-astra');
     const codexFiles = clientAgentFiles('codex', afterCodex ?? { subagents: DEFAULT_SUBAGENTS }, {
       mcpServerName: 'gitaudience-app',
       projectSlug: 'app',
     });
-    expect(codexFiles[0]?.content).toContain('gpt-6.2-sol');
+    expect(codexFiles[0]?.content).toContain('gpt-6.2-astra');
 
     // After publication, step 2: Codex -> Claude removes server draft (`draft: null`); even if a stale local draft held Codex models, published Claude config wins.
     const afterClaude = step6SubagentsConfig(true, codexDraft, { draft: null, published });
-    expect(afterClaude?.subagents.crawl.model).toBe('sonnet');
+    expect(afterClaude?.subagents.crawl.model).toBe('opus');
     expect(afterClaude?.subagents.decision.model).toBe('opus');
     const claudeFiles = clientAgentFiles('claude', afterClaude ?? { subagents: DEFAULT_SUBAGENTS }, {
       mcpServerName: 'gitaudience-app',
       projectSlug: 'app',
     });
-    expect(claudeFiles[0]?.content).toContain('model: "sonnet"');
-    expect(claudeFiles[0]?.content).not.toContain('gpt-6.2-sol');
+    expect(claudeFiles[0]?.content).toContain('model: "opus"');
+    expect(claudeFiles[0]?.content).not.toContain('gpt-6.2-astra');
     expect(claudeFiles[1]?.content).toContain('model: "opus"');
   });
 });

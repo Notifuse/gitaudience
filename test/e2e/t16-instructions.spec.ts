@@ -569,7 +569,7 @@ test.describe('Consignes (fiche 16, v17)', () => {
       return readFile(path, 'utf8');
     };
     const crawler = await download('gitaudience-crawler.md');
-    expect(crawler).toContain('model: "sonnet"');
+    expect(crawler).toContain('model: "opus"');
     expect(crawler).toContain('WebSearch');
     expect(crawler).toContain('mcp__gitaudience__save_dossier');
     const decider = await download('gitaudience-decider.md');

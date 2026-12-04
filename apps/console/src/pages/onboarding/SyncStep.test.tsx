@@ -224,6 +224,7 @@ describe('SyncProgressRow and SyncStep — step 7 « Calibrage » (fiche 21)', (
       );
       expect(html, client).toContain('Calibration ready (50 stargazers drawn).');
       expect(html, client).toContain(`Ask ${label}:`);
+      expect(html.includes('agy --effort medium'), client).toBe(client === 'agy');
       // Same prompt block as step 5 « Start the enrichment » of Settings › MCP agent.
       const block = html.match(
         /<div data-code-block="" class="([^"]*)"><div class="[^"]*"><span class="([^"]*)">([^<]*)<\/span><button type="button" class="([^"]*)">(?:(?!<\/button>)[\s\S])*Copy prompt<\/button><\/div><pre data-testid="mcp-launch-prompt" class="([^"]*)">([^<]*)<\/pre><\/div>/,

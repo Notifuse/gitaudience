@@ -282,10 +282,6 @@ msgstr "{0}：子代理运行在非严格工具隔离模式下。"
 msgid "{chosen, plural, one {Relaunch the # selected case?} other {Relaunch the # selected cases?}}"
 msgstr "{chosen, plural, one {重新运行选中的 # 条记录？} other {重新运行选中的 # 条记录？}}"
 
-#: src/components/SubagentFields.tsx
-msgid "{clientName} sub-agent files take no effort: pass <0>agy --effort</0> when starting a session."
-msgstr "{clientName} 的子代理文件不支持配置推理强度：请在启动会话时传入 <0>agy --effort</0>。"
-
 #: src/pages/companies/panel.tsx
 msgid "{companies, plural, one {{name}: # company} other {{name}: # companies}}"
 msgstr "{companies, plural, one {{name}：# 家公司} other {{name}：# 家公司}}"
@@ -5526,6 +5522,10 @@ msgstr "已标星仓库"
 #: src/pages/settings/SettingsCompetitorsPage.tsx
 msgid "Stars"
 msgstr "星标"
+
+#: src/components/LaunchPromptBlock.tsx
+msgid "Start Antigravity with <0>agy --effort medium</0> to use medium reasoning for the session."
+msgstr "使用 <0>agy --effort medium</0> 启动 Antigravity，为本次会话启用中等推理强度。"
 
 #: src/components/McpClientTabs.tsx
 msgid "Start the enrichment"

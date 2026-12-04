@@ -290,7 +290,7 @@ export function AgentLaunchCard({
       </div>
       {connected ? (
         <>
-          <LaunchPromptBlock prompt={prompt} clientLabel={clientSpec.label} />
+          <LaunchPromptBlock prompt={prompt} client={project.agentClient} />
           {banner === 'tools' ? (
             <Notice kind="ok">
               <span>

@@ -99,15 +99,15 @@ test('T21.1 complete v17 8-step journey from an empty database to the dashboard 
   await page.getByRole('tab', { name: 'Codex' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Switch to Codex' }).click();
   const codexLink = await agentFileLink(page, 'gitaudience-app-crawler.toml');
-  expect(await downloadText(page, codexLink)).toContain('gpt-6.2-sol');
-  expect((await configOf(page, 'app')).draft?.subagents.crawl.model).toBe('gpt-6.2-sol');
+  expect(await downloadText(page, codexLink)).toContain('gpt-6.2-astra');
+  expect((await configOf(page, 'app')).draft?.subagents.crawl.model).toBe('gpt-6.2-astra');
 
   await page.getByRole('tab', { name: /Claude Code/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Switch to Claude Code' }).click();
   const claudeLink = await agentFileLink(page, 'gitaudience-app-crawler.md');
   const claudeContent = await downloadText(page, claudeLink);
-  expect(claudeContent).toContain('model: "sonnet"');
-  expect(claudeContent).not.toContain('gpt-6.2-sol');
+  expect(claudeContent).toContain('model: "opus"');
+  expect(claudeContent).not.toContain('gpt-6.2-astra');
   expect((await configOf(page, 'app')).draft).toBeNull();
   expect(stepOf('app')).toBe('7');
   expect(scalar('SELECT count(*) FROM config_versions')).toBe('1');

@@ -7,4 +7,4 @@
  * changes what the generation writes. `PERF_REGENERATE=1` forces a new
  * generation of the perf base without it.
  */
-export const GENERATOR_VERSION = 34;
+export const GENERATOR_VERSION = 35;
