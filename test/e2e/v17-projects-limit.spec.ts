@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { agentFileLink } from './onboarding.js';
 import { asOwner, BASE_URL, ORIGIN, projectUrl, ROOT_EMAIL, seedWith } from './people.js';
 import { logIn } from './stack.js';

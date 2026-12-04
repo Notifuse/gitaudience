@@ -1,6 +1,7 @@
 codecov:
   notify:
-    after_n_builds: 2
+    # Unit, integration, and the six browser test groups that collect coverage.
+    after_n_builds: 8
 
 coverage:
   precision: 2

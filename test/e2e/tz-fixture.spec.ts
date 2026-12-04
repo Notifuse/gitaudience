@@ -1,5 +1,6 @@
-import { expect, type Request, test } from '@playwright/test';
+import { expect, type Request } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { asOwner, IMAGE_HOST, projectApi, projectUrl, seed } from './people.js';
 
 /**

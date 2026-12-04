@@ -7,8 +7,9 @@ import {
   type TargetProfileInput,
   targetProfileViewSchema,
 } from '@gitaudience/shared';
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { type Browser, expect, type Page } from '@playwright/test';
 import { sampleCustomersConfig } from '../support/sample-config.js';
+import { test } from './coverage-fixture.js';
 import { agentFileLink, expectAgentFile, openProfile, openSection } from './onboarding.js';
 import { asMember, asOwner, draftSchema, ORIGIN, projectApi, projectUrl, publishDraft, seed } from './people.js';
 

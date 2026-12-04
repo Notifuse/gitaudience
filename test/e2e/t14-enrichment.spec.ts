@@ -1,6 +1,7 @@
 import { enrichmentPrompt, enrichmentScreenViewSchema, requalifyViewSchema } from '@gitaudience/shared';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { asMember, asOwner, ORIGIN, projectApi, projectUrl, publish, seedWith } from './people.js';
 import { scalar } from './stack.js';
 

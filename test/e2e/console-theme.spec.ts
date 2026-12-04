@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { buttonPalette, palette, radii } from '../../apps/console/src/theme/palette.js';
+import { test } from './coverage-fixture.js';
 import { asOwner, projectUrl } from './people.js';
 
 /**

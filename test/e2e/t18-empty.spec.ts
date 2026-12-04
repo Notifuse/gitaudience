@@ -1,5 +1,6 @@
 import { dashboardViewSchema } from '@gitaudience/shared';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './coverage-fixture.js';
 import { asOwner, projectApi, projectUrl } from './people.js';
 
 /**

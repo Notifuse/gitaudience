@@ -1,6 +1,7 @@
 import { personViewSchema } from '@gitaudience/shared';
-import { expect, type Locator, type Page, type Request, test } from '@playwright/test';
+import { expect, type Locator, type Page, type Request } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { asMember, asOwner, IMAGE_HOST, ORIGIN, projectApi, projectUrl, seed } from './people.js';
 
 /**

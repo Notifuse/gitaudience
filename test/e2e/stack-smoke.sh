@@ -433,7 +433,7 @@ run_demo_suite() {
 
 # Build production + fake images once up front (skipped when only pre-merge runs or E2E_SKIP_BUILD=1).
 if [ "$E2E_SKIP_BUILD" != "1" ] && [ "$WORK_COUNT" -gt 0 ]; then
-  docker build -t "$IMAGE" .
+  docker build --build-arg "E2E_CONSOLE_SOURCEMAPS=${E2E_COVERAGE_DIR:+1}" -t "$IMAGE" .
   if [ "$RUN_REGULAR" -eq 1 ]; then
     docker build --target fake-github -t "$FAKE_GITHUB_IMAGE" .
   fi

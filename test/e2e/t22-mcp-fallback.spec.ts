@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { test } from './coverage-fixture.js';
 import { asOwner, projectUrl } from './people.js';
 import { agentToken, fakeAgent, peopleToEnrich, readProject } from './settings.js';
 

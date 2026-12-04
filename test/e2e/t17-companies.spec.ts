@@ -1,6 +1,7 @@
 import { targetProfileViewSchema } from '@gitaudience/shared';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { asOwner, draftSchema, ORIGIN, projectApi, projectUrl, publish, publishDraft, seedWith } from './people.js';
 
 /**

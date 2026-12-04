@@ -1,6 +1,7 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { z } from 'zod';
 import { palette } from '../../apps/console/src/theme/palette.js';
+import { test } from './coverage-fixture.js';
 import { asOwner, projectUrl, seedWith } from './people.js';
 
 /**

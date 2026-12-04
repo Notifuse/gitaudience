@@ -6,8 +6,9 @@ import {
   projectViewSchema,
   reviewQueueViewSchema,
 } from '@gitaudience/shared';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { asOwner, BASE_URL, ORIGIN, projectApi, projectUrl, seedWith } from './people.js';
 
 /**

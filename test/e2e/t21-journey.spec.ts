@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './coverage-fixture.js';
 import { latestMessageTo, mailpit } from './mailpit.js';
 import {
   agentFileLink,

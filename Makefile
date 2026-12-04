@@ -7,6 +7,9 @@ export
 
 PNPM := pnpm
 VITEST := $(PNPM) exec vitest run
+# Vitest and bundled browser code assign different branch and function IDs to the same source.
+# Keep the full local reports and upload only executable line records for a comparable metric.
+LCOV_LINES := awk '!/^(FN|BR)/'
 DEV_COMPOSE_PROJECT ?= gitaudience_dev_v17
 DEV_POSTGRES_PORT ?= 56432
 DEV_SMTP_PORT ?= 56025
@@ -29,7 +32,7 @@ DEMO_ENV := set -a && . ./deploy/demo/.env && set +a &&
 LOCAL_IMAGE := gitaudience:local
 
 .PHONY: help setup build playwright-install dev dev-api dev-worker dev-console up down \
-	test-unit test-int coverage-unit coverage-int test-arch test-e2e perf lint typecheck check-licenses \
+	test-unit test-int coverage-unit coverage-int coverage-e2e test-arch test-e2e perf lint typecheck check-licenses \
 	db-generate db-migrate db-reset seed seed-github login-link demo check-fast check check-full not-yet
 
 help: ## List the targets
@@ -81,9 +84,11 @@ test-int: ## Integration tests (Vitest + Testcontainers, Postgres 18)
 
 coverage-unit: ## Unit tests with LCOV coverage
 	$(VITEST) --project unit --coverage --coverage.reportsDirectory=coverage/unit
+	$(LCOV_LINES) coverage/unit/lcov.info > coverage/unit/lcov-lines.info
 
 coverage-int: ## Integration tests with LCOV coverage
 	$(VITEST) --project int --coverage --coverage.reportsDirectory=coverage/integration
+	$(LCOV_LINES) coverage/integration/lcov.info > coverage/integration/lcov-lines.info
 
 test-arch: ## Dependency and write-ownership rules (dependency-cruiser)
 	$(VITEST) --project arch
@@ -91,6 +96,17 @@ test-arch: ## Dependency and write-ownership rules (dependency-cruiser)
 
 test-e2e: ## End-to-end on the Docker stack (parallel slots via E2E_JOBS=2, filter via E2E_SUITES="mcp-tools")
 	test/e2e/stack-smoke.sh
+
+coverage-e2e: ## End-to-end on the Docker stack with browser LCOV coverage
+	@set -e; \
+		rm -f coverage/e2e/lcov.info coverage/e2e/lcov-lines.info; \
+		export E2E_COVERAGE_DIR=$$(mktemp -d); \
+		trap 'rm -rf "$$E2E_COVERAGE_DIR"' EXIT; \
+		E2E_IMAGE="$${E2E_IMAGE:-gitaudience:e2e-coverage}" test/e2e/stack-smoke.sh; \
+		node test/e2e/browser-coverage.ts; \
+		mkdir -p coverage/e2e; \
+		mv "$$E2E_COVERAGE_DIR/lcov.info" coverage/e2e/lcov.info
+	$(LCOV_LINES) coverage/e2e/lcov.info > coverage/e2e/lcov-lines.info
 
 perf: ## 100,000-people CI set (gitaudience seed --scenario perf, cached by key): plans (blocking) and times (reported, .perf/report.md)
 	test/perf/run.sh

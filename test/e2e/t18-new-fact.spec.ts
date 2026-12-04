@@ -1,6 +1,7 @@
 import { dashboardViewSchema, factDistributionSchema } from '@gitaudience/shared';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { asOwner, draftSchema, projectApi, projectUrl, publishDraft, seedWith } from './people.js';
 
 /**

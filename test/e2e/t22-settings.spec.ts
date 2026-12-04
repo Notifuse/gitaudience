@@ -1,6 +1,7 @@
 import { memberListViewSchema } from '@gitaudience/shared';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { openSection } from './onboarding.js';
 import { asMember, asOwner, ORIGIN, projectUrl, seedWith } from './people.js';
 import { pickOption } from './settings.js';

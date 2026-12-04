@@ -1,6 +1,7 @@
 import { projectViewSchema } from '@gitaudience/shared';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { z } from 'zod';
+import { test } from './coverage-fixture.js';
 import { asOwner, ORIGIN, projectApi, projectUrl, seedWith } from './people.js';
 
 /**

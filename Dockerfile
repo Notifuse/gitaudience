@@ -14,6 +14,9 @@ COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN NODE_OPTIONS="--max-old-space-size=4096" pnpm exec turbo run build
+# Only coverage builds need inline maps to resolve Chromium's offsets back to TypeScript.
+ARG E2E_CONSOLE_SOURCEMAPS=0
+RUN if [ "$E2E_CONSOLE_SOURCEMAPS" = 1 ]; then pnpm --filter @gitaudience/console exec vite build --sourcemap inline; fi
 RUN pnpm --filter @gitaudience/api deploy --prod --legacy /out
 
 # Fake GitHub for `make dev` and the e2e stack (never in production).

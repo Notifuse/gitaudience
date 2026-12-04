@@ -49,7 +49,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
-          files: coverage/unit/lcov.info
+          files: coverage/unit/lcov-lines.info
           disable_search: true
           fail_ci_if_error: true
 
@@ -73,7 +73,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
-          files: coverage/integration/lcov.info
+          files: coverage/integration/lcov-lines.info
           disable_search: true
           fail_ci_if_error: true
 
@@ -82,6 +82,9 @@ jobs:
     needs: [check-fast, test-unit]
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -113,6 +116,18 @@ jobs:
       - run: make setup
       - run: make playwright-install
       - run: make test-e2e
+        if: matrix.group == 'demo'
+      - run: make coverage-e2e
+        if: matrix.group != 'demo'
+      - name: Upload browser coverage
+        if: matrix.group != 'demo'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage/e2e/lcov-lines.info
+          name: e2e-${{ matrix.group }}
+          disable_search: true
+          fail_ci_if_error: true
       - name: Upload Playwright failure artifacts
         if: failure()
         uses: actions/upload-artifact@v7
