@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "customConditions": ["gitaudience-source"],
+    "paths": {
+      "@test/*": ["../../test/*"]
+    },
+    "rootDir": "../..",
+    "noEmit": true
+  },
+  "include": ["src"]
+}

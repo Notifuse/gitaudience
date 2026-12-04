@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+overrides:
+  # Ant Design 6.7 requires 2.1.x; its token utilities and our StyleProvider must share one context.
+  "@ant-design/cssinjs": "2.1.2"
+allowBuilds:
+  "@swc/core": false
+  cpu-features: false
+  esbuild: true
+  protobufjs: false
+  ssh2: false
+minimumReleaseAgeExclude:
+  - dependency-cruiser@18.8.0
+  - "@nestjs/common@12.5.1"
+  - "@nestjs/core@12.5.1"
+  - "@nestjs/platform-express@12.5.1"
+  - nestjs-pino@5.3.2
+  - "@biomejs/biome@2.6.10"
+  - "@biomejs/cli-android-arm64@2.6.10"
+  - "@biomejs/cli-android-x64@2.6.10"
+  - "@biomejs/cli-darwin-arm64@2.6.10"
+  - "@biomejs/cli-darwin-x64@2.6.10"
+  - "@biomejs/cli-linux-arm64-musl@2.6.10"
+  - "@biomejs/cli-linux-arm64@2.6.10"
+  - "@biomejs/cli-linux-x64-musl@2.6.10"
+  - "@biomejs/cli-linux-x64@2.6.10"
+  - "@biomejs/cli-win32-arm64@2.6.10"
+  - "@biomejs/cli-win32-x64@2.6.10"
+  - lucide-react@1.87.0

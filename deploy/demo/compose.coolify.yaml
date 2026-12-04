@@ -1,0 +1,89 @@
+# GitAudience: Coolify template for the online demo (`DEMO_MODE=true`, fiche 23).
+# Deploy from the Git repository with base directory `deploy/demo` so that
+# `../postgres/roles.sql` and `../postgres/initdb` are available to Postgres 18.
+# Coolify generates the database password (`SERVICE_PASSWORD_*`) and routes HTTPS
+# traffic to `api:3000` (`SERVICE_FQDN_API_3000`). No SMTP, SECRET_KEY,
+# ROOT_EMAIL is configured.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - pg_demo_data:/var/lib/postgresql
+      - ../postgres/roles.sql:/gitaudience/roles.sql:ro
+      - ../postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gitaudience"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:latest}
+    command: ["migrate"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:latest}
+    command: ["api"]
+    environment:
+      SERVICE_FQDN_API_3000: ${SERVICE_FQDN_API_3000}
+      DEMO_MODE: "true"
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      PUBLIC_URL: ${PUBLIC_URL:-https://demo.gitaudience.com}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:latest}
+    command: ["worker"]
+    environment:
+      DEMO_MODE: "true"
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      PUBLIC_URL: ${PUBLIC_URL:-https://demo.gitaudience.com}
+      DEMO_SEED: ${DEMO_SEED:-1}
+      DEMO_RESET_CRON: ${DEMO_RESET_CRON:-0 4 * * *}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+volumes:
+  pg_demo_data:

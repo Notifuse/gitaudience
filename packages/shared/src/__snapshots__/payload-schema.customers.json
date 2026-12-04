@@ -1,0 +1,669 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "employer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u2028\\u2029]*$"
+            },
+            "domain": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 253,
+                  "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "type": "string",
+              "pattern": "^s[1-8]$"
+            }
+          },
+          "required": [
+            "name",
+            "domain",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "facts": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "values": {
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "founder",
+                          "cto",
+                          "backend",
+                          "frontend",
+                          "fullstack",
+                          "devops",
+                          "data",
+                          "product",
+                          "devrel",
+                          "marketing",
+                          "agency",
+                          "freelance",
+                          "student"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "pattern": "^s[1-8]$"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "values"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "The person's jobs, from their profile and pages; one or more"
+        },
+        "seniority": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "junior",
+                    "mid",
+                    "senior",
+                    "lead",
+                    "executive"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Level of experience, from their career"
+        },
+        "employment": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "employee",
+                    "founder",
+                    "freelance",
+                    "student"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Employee, founder, freelance or student"
+        },
+        "decision_maker": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Founder, CTO, VP engineering, head of growth"
+        },
+        "expressed_need": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Wrote publicly about looking for, comparing or wanting to leave one of the listed alternatives, or an equivalent tool"
+        },
+        "company_size": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "1",
+                    "2-10",
+                    "11-50",
+                    "51-200",
+                    "201-1000",
+                    "1001-5000",
+                    "5000+"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Headcount range, read on a page of the company"
+        },
+        "industry": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "saas",
+                    "ecommerce",
+                    "agency",
+                    "media",
+                    "fintech",
+                    "devtools",
+                    "ai",
+                    "health",
+                    "education",
+                    "gaming",
+                    "marketing",
+                    "consulting",
+                    "nonprofit",
+                    "public",
+                    "telecom",
+                    "travel",
+                    "real_estate",
+                    "logistics",
+                    "hardware",
+                    "other"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^s[1-8]$"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Industry of the company"
+        },
+        "competitor_tool": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "values": {
+                  "minItems": 1,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F\\u2028\\u2029]*$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "pattern": "^s[1-8]$"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "values"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Listed alternatives (or equivalent tools) that the company uses, according to its pages"
+        }
+      },
+      "required": [
+        "roles",
+        "seniority",
+        "employment",
+        "decision_maker",
+        "expressed_need",
+        "company_size",
+        "industry",
+        "competitor_tool"
+      ],
+      "additionalProperties": false
+    },
+    "profile_scores": {
+      "type": "object",
+      "properties": {
+        "1": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "high"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "medium"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "low"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "unknown"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Founders, CTOs or decision makers at companies of 11 to 200 people who could pay for our offer."
+        },
+        "2": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "high"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "medium"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "low"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "string",
+                  "const": "unknown"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "level"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Agencies and freelancers who build for their clients and could recommend our product."
+        }
+      },
+      "required": [
+        "1",
+        "2"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "flags": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]{1,40}$"
+      }
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    }
+  },
+  "required": [
+    "employer",
+    "facts",
+    "profile_scores",
+    "summary",
+    "flags",
+    "confidence"
+  ],
+  "additionalProperties": false
+}

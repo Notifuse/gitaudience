@@ -1,0 +1,125 @@
+# make test-e2e (demo suite, T23.15 & T23.22): real production image running in
+# `DEMO_MODE=true` alongside HTTPS fake-check (to assert 0 server calls to check
+# and browser Sponsor banner loading + Notifuse fallback). No `container_name`,
+# dedicated project & ports so it never touches `make demo` or any existing stack.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-e2e-postgres}
+    volumes:
+      - pg_demo_e2e_data:/var/lib/postgresql
+      - ../../deploy/postgres/roles.sql:/gitaudience/roles.sql:ro
+      - ../../deploy/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gitaudience"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  fake-check:
+    image: ${E2E_FAKE_CHECK_IMAGE:-gitaudience-fake-check:e2e}
+    build:
+      context: ../..
+      target: fake-check
+    environment:
+      FAKE_CHECK_PORT: "4020"
+      FAKE_CHECK_HTTPS_PORT: "443"
+      FAKE_CHECK_TLS_CERT: /certs/server.crt
+      FAKE_CHECK_TLS_KEY: /certs/server.key
+      FAKE_CHECK_SCENARIO: free
+      FAKE_CHECK_PUBLIC_ORIGIN: https://check.gitaudience.com
+    volumes:
+      - ${E2E_CERTS_DIR:?E2E_CERTS_DIR is required}:/certs:ro
+    ports:
+      - "127.0.0.1:${E2E_DEMO_FAKE_CHECK_PORT:-57325}:4020"
+    networks:
+      default:
+        aliases:
+          - check.gitaudience.com
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4020/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    image: ${GITAUDIENCE_IMAGE:?GITAUDIENCE_IMAGE is required}
+    command: ["migrate"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: ${GITAUDIENCE_IMAGE:?GITAUDIENCE_IMAGE is required}
+    command: ["api"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DEMO_MODE: "true"
+      PUBLIC_URL: http://localhost:${E2E_DEMO_API_PORT:-57305}
+      TRUST_PROXY: "1"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+    volumes:
+      - ${E2E_CERTS_DIR:?E2E_CERTS_DIR is required}:/certs:ro
+    ports:
+      - "127.0.0.1:${E2E_DEMO_API_PORT:-57305}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      fake-check:
+        condition: service_healthy
+
+  worker:
+    image: ${GITAUDIENCE_IMAGE:?GITAUDIENCE_IMAGE is required}
+    command: ["worker"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DEMO_MODE: "true"
+      PUBLIC_URL: http://localhost:${E2E_DEMO_API_PORT:-57305}
+      DEMO_SEED: "1"
+      DEMO_RESET_CRON: "0 4 * * *"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+    volumes:
+      - ${E2E_CERTS_DIR:?E2E_CERTS_DIR is required}:/certs:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      fake-check:
+        condition: service_healthy
+    stop_grace_period: 30s
+
+volumes:
+  pg_demo_e2e_data:

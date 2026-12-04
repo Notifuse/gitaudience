@@ -1,0 +1,19 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.up.example
+dist/
+node_modules/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Copies de travail locales
+.claude/worktrees/
+# État du faux GitHub écrit par make seed-github.
+.fake-github/
+# Résultats de Playwright (make test-e2e).
+.playwright/
+# Rapport de make perf (test/perf/run.sh).
+.perf/

@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check-fast:
+    name: Lint, typecheck, licenses & arch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: make setup
+      - run: make check-fast
+
+  test-unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: make setup
+      - run: make test-unit
+
+  test-int:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: make setup
+      - run: make test-int
+
+  test-e2e:
+    name: End-to-end tests (${{ matrix.group }})
+    needs: [check-fast, test-unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: demo
+            suites: demo
+          - group: onboarding
+            suites: onboarding,journey
+          - group: people
+            suites: people
+          - group: reports
+            suites: reports,empty,day1,new-fact
+          - group: console
+            suites: instructions,v17-projects-limit,fixture,settings
+          - group: enrichment
+            suites: enrichment,enrichment-journey,default
+          - group: mcp
+            suites: mcp-tools,mcp-fallback,pre-merge
+    env:
+      E2E_JOBS: "1"
+      E2E_SUITES: ${{ matrix.suites }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: make setup
+      - run: make playwright-install
+      - run: make test-e2e
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-results-${{ matrix.group }}
+          path: |
+            .playwright/results-*/**/trace.zip
+            .playwright/results-*/**/error-context.md
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore

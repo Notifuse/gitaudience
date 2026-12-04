@@ -1,0 +1,15 @@
+<mj-text padding="0 0 14px 0">
+  __STATIC_INTRO__
+</mj-text>
+<mj-text padding="0 0 20px 0" color="#454545" font-size="14px" line-height="22px">
+  __STATIC_BODY__
+</mj-text>
+<mj-button href="__LINK__" padding="0 0 16px 0">
+  __STATIC_BUTTON__
+</mj-button>
+<mj-text padding="0 0 16px 0" font-size="12px" line-height="20px">
+  <a href="__LINK__" style="color:#5B4BEB;text-decoration:underline;word-break:break-all;">__LINK__</a>
+</mj-text>
+<mj-text color="#5C5C5C" font-size="12px" line-height="20px">
+  __STATIC_VALIDITY__
+</mj-text>

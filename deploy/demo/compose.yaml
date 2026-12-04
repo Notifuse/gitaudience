@@ -1,0 +1,97 @@
+# GitAudience: online demo deployment (`DEMO_MODE=true`, fiche 23).
+# Same image as production, single project (`n8n`), read-only API, nightly
+# single-transaction regeneration (`demo.reset`), no SMTP, no SECRET_KEY,
+# no ROOT_EMAIL.
+# Database credentials are passed separately; special characters in passwords are supported.
+name: gitaudience_demo
+
+x-demo-env: &demo-env
+  DEMO_MODE: "true"
+  PUBLIC_URL: ${PUBLIC_URL:?PUBLIC_URL is required}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: gitaudience_demo_postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      # Postgres 18 image: PGDATA is /var/lib/postgresql/18/docker; mount the parent (#76).
+      - pg_demo_data:/var/lib/postgresql
+      - ../postgres/roles.sql:/gitaudience/roles.sql:ro
+      - ../postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gitaudience"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    image: ${GITAUDIENCE_IMAGE:?GITAUDIENCE_IMAGE is required}
+    container_name: gitaudience_demo_migrate
+    command: ["migrate"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: ${GITAUDIENCE_IMAGE:?GITAUDIENCE_IMAGE is required}
+    container_name: gitaudience_demo_api
+    command: ["api"]
+    environment:
+      <<: *demo-env
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    ports:
+      - "${DEMO_API_PORT:-3010}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: ${GITAUDIENCE_IMAGE:?GITAUDIENCE_IMAGE is required}
+    container_name: gitaudience_demo_worker
+    command: ["worker"]
+    environment:
+      <<: *demo-env
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DEMO_SEED: ${DEMO_SEED:-1}
+      DEMO_RESET_CRON: ${DEMO_RESET_CRON:-0 4 * * *}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+volumes:
+  pg_demo_data:

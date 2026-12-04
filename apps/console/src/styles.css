@@ -1,0 +1,397 @@
+@layer theme, base, antd, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+body:has(.desktop-screen-notice[open]) {
+  overflow: hidden;
+}
+
+.desktop-screen-notice::backdrop {
+  background: var(--color-base-100);
+}
+
+.desktop-screen-notice-content {
+  box-sizing: border-box;
+  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+
+/* Base daisyUI « pastel » (#127), violet, contrôles et échelle de texte alignés sur Notifuse (#132, `docs/identite-graphique.md` §2, §3 et §7).
+   Parité vérifiée automatiquement par `console-theme-parity.arch.test.ts` et `console-typography.arch.test.ts`. */
+@theme static {
+  --color-*: initial;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f9fafb;
+  --color-base-300: #e5e6e7;
+  --color-base-content: #161616;
+
+  --color-primary-text: #5b4beb;
+
+  --color-primary: #6a5af9;
+  --color-primary-content: #ffffff;
+  --color-primary-hover: #4b3fd6;
+  --color-primary-active: #3b33c1;
+  --color-primary-soft: #f5f4ff;
+  --color-primary-light: #efedff;
+
+  --color-secondary: #feccd2;
+  --color-secondary-content: #c50035;
+  --color-secondary-hover: #e7b9be;
+  --color-secondary-soft: #fffbfb;
+  --color-secondary-soft-border: #fffafa;
+  --color-secondary-light: #fff2f4;
+
+  --color-accent: #a3f2ce;
+  --color-accent-content: #007853;
+  --color-accent-hover: #93dcbb;
+  --color-accent-soft: #f8fefb;
+  --color-accent-soft-border: #f6fefa;
+  --color-accent-light: #e9fcf3;
+
+  --color-neutral: #61738d;
+  --color-neutral-content: #dfe5ed;
+  --color-neutral-hover: #57687f;
+
+  --color-info: #51e8fb;
+  --color-info-content: #007595;
+  --color-info-hover: #49d3e4;
+  --color-info-soft: #f4fdff;
+  --color-info-soft-border: #f1fdff;
+  --color-info-light: #dcfafe;
+
+  --color-success: #7af1a7;
+  --color-success-content: #008033;
+  --color-success-hover: #6fdb98;
+  --color-success-soft: #f6fef8;
+  --color-success-soft-border: #f3fef6;
+  --color-success-light: #e2fce9;
+
+  --color-warning: #ffb667;
+  --color-warning-content: #c93400;
+  --color-warning-hover: #e8a55d;
+  --color-warning-soft: #fff9f3;
+  --color-warning-soft-border: #fff8f1;
+  --color-warning-light: #ffeddb;
+
+  --color-error: #ff9fa0;
+  --color-error-content: #bf0004;
+  --color-error-hover: #e79091;
+  --color-error-soft: #fff7f7;
+  --color-error-soft-border: #fff6f5;
+  --color-error-light: #ffe7e7;
+
+  --color-btn-border: #e1e3ea;
+  --color-control-border: #888d9e;
+  --color-menu-ink: #545a6e;
+  --color-menu-icon: #666c81;
+  --color-menu-hover: #f1f2f6;
+
+  --radius-box: 8px;
+  --radius-field: 6px;
+  --radius-selector: 4px;
+
+  --shadow-card: 0 1px 2px rgb(17 19 30 / 0.04);
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+
+  --text-*: initial;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-body: 13px;
+  --text-body--line-height: 1.45;
+  --text-title: 15px;
+  --text-title--line-height: 1.35;
+  --text-page: 18px;
+  --text-page--line-height: 1.3;
+  --text-figure: 17px;
+  --text-figure--line-height: 1.35;
+
+  /* Blocs de commande et de prompt « terminal sombre » : fond `base-content`, texte, étiquette, filet d'en-tête,
+     contour du bouton de copie ; le `$` des commandes est en `accent`. */
+  --color-code-bg: #2b2840;
+  --color-code-ink: #f4f3fb;
+  --color-code-muted: #c3bfdb;
+  --color-code-rule: #3b3756;
+  --color-code-edge: #4a4569;
+
+  /* Dégradé du bouton « Configure with AI » (Réglages v2) */
+  --color-ai-from: #ffd23f;
+  --color-ai-via: #ffa41b;
+  --color-ai-to: #ff6b1a;
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --ga-btn-soft-active: var(--color-primary-light);
+  --ga-btn-ink: var(--color-primary-text);
+  --ga-btn-ink-hover: var(--color-primary-hover);
+  --ga-btn-ink-active: var(--color-primary-active);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0;
+    min-height: 100%;
+    background: var(--color-base-200);
+    color: var(--color-base-content);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--color-primary-text);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Barres de progression de la première sync : rayures mobiles pendant une passe, segment glissant avant la première lecture. */
+@keyframes ga-progress-stripes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 24px 0;
+  }
+}
+@keyframes ga-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+.ga-progress-active {
+  /* Couleur des rayures : primary-text par défaut, info-content sur une barre info (ga-progress-info). */
+  --ga-stripe: color-mix(in srgb, var(--color-primary-text) 18%, transparent);
+  background-image: linear-gradient(
+    45deg,
+    var(--ga-stripe) 25%,
+    transparent 25%,
+    transparent 50%,
+    var(--ga-stripe) 50%,
+    var(--ga-stripe) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 24px 24px;
+  animation: ga-progress-stripes 0.8s linear infinite;
+}
+.ga-progress-active.ga-progress-info {
+  --ga-stripe: color-mix(in srgb, var(--color-info-content) 22%, transparent);
+}
+.ga-progress-indeterminate {
+  width: 30%;
+  animation: ga-progress-slide 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga-progress-active,
+  .ga-progress-indeterminate {
+    animation: none;
+  }
+}
+
+/* Cases à cocher et radios natives dessinées comme les cases antd (`docs/identite-graphique.md` §4.7, #132) :
+   le navigateur ne laisse pas régler le contour au repos, d'où `appearance: none`. Contour `control-border`
+   (3,31 : 1 sur base-100), violet `primary` au survol et une fois cochées. Couche `base` : les utilitaires
+   (marges) l'emportent, et les entrées cachées d'antd (opacité 0) gardent leur placement de la couche `antd`. */
+@layer base {
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-selector);
+    background-color: var(--color-base-100);
+    cursor: pointer;
+  }
+  input[type="radio"] {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    background-color: var(--color-primary-content);
+    transform: scale(0);
+  }
+  input[type="radio"]::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-primary-content);
+    transform: scale(0);
+  }
+  input[type="checkbox"]:hover,
+  input[type="radio"]:hover {
+    border-color: var(--color-primary);
+  }
+  input[type="checkbox"]:checked,
+  input[type="radio"]:checked {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+  }
+  input[type="checkbox"]:checked:hover,
+  input[type="radio"]:checked:hover {
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
+  }
+  input[type="checkbox"]:checked::before,
+  input[type="radio"]:checked::before {
+    transform: scale(1);
+  }
+  /* Case cochée posée sur un fond violet plein (puce active) : contour blanc pour la détacher du fond. */
+  .bg-primary input[type="checkbox"]:checked {
+    border-color: var(--color-primary-content);
+  }
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible {
+    outline: 2px solid var(--color-primary-text);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    border-color: var(--color-control-border);
+    background-color: color-mix(in srgb, var(--color-base-content) 10%, var(--color-base-100));
+    cursor: not-allowed;
+  }
+  input[type="checkbox"]:disabled::before,
+  input[type="radio"]:disabled::before {
+    background-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
+  }
+}
+
+/* Anneau de focus clavier hors champs de saisie et boutons antd (qui portent leur propre anneau antd, §7 point 3). */
+:focus-visible:not(input):not(textarea):not(select):not(.ant-btn) {
+  outline: 2px solid var(--color-primary-text);
+  outline-offset: 2px;
+}
+/* Sur neutral et sur la photo des parcours (en-têtes hors carte marqués data-on-photo) : anneau base-100 (§2.7, §4.1). */
+.bg-neutral :focus-visible:not(input):not(textarea):not(select):not(.ant-btn),
+[data-on-photo] :focus-visible:not(input):not(textarea):not(select):not(.ant-btn) {
+  outline-color: var(--color-base-100);
+}
+/* Dans un bloc de code sombre (`components/CodeBlock.tsx`) : anneau `accent` (13 : 1 sur `base-content`). */
+[data-code-block] :focus-visible:not(input):not(textarea):not(select):not(.ant-btn) {
+  outline-color: var(--color-accent);
+}
+
+/* Six règles CSS complétant les jetons d'antd 6.7.1 (`docs/identite-graphique.md` §7, point 4). */
+
+/* 1. Pointillé du bouton par défaut : fond transparent, contour btn-border, survol et appui violets. */
+.ant-btn-color-default.ant-btn-variant-dashed {
+  --ant-btn-bg-color: transparent;
+  --ant-btn-bg-color-hover: transparent;
+  --ant-btn-bg-color-active: transparent;
+  --ant-btn-text-color: var(--color-base-content);
+  --ant-btn-text-color-hover: var(--color-primary-hover);
+  --ant-btn-text-color-active: var(--color-primary-active);
+  --ant-btn-border-color: var(--color-btn-border);
+  --ant-btn-border-color-hover: var(--color-primary-hover);
+  --ant-btn-border-color-active: var(--color-primary-active);
+}
+
+/* 2. Bouton filled par défaut : texte base-content (évite accent-content, trop faible sur base-content 20 %). */
+.ant-btn-color-default.ant-btn-variant-filled {
+  --ant-btn-text-color: var(--color-base-content);
+}
+
+/* 3. Bouton ghost par défaut : contour btn-border et encre base-content, et base-100 (focus inclus) dans un conteneur neutral (§4.6). */
+.ant-btn-color-default.ant-btn-background-ghost {
+  --ant-btn-text-color: var(--color-base-content);
+  --ant-btn-text-color-hover: var(--color-primary-hover);
+  --ant-btn-text-color-active: var(--color-primary-active);
+  --ant-btn-border-color: var(--color-btn-border);
+  --ant-btn-border-color-hover: var(--color-primary-hover);
+  --ant-btn-border-color-active: var(--color-primary-active);
+}
+.bg-neutral .ant-btn-color-default.ant-btn-background-ghost {
+  --ant-btn-text-color: var(--color-base-100);
+  --ant-btn-text-color-hover: var(--color-base-100);
+  --ant-btn-text-color-active: var(--color-base-100);
+  --ant-btn-border-color: var(--color-base-100);
+  --ant-btn-border-color-hover: var(--color-base-100);
+  --ant-btn-border-color-active: var(--color-base-100);
+  --ant-color-primary-border: var(--color-base-100);
+}
+
+/* 4. Boutons non pleins primary et ToneButton : encre des liens (primary-text) lisible sur fond clair via --ga-btn-ink*. */
+.ant-btn-color-primary:not(.ant-btn-variant-solid) {
+  --ant-btn-color-base: var(--ga-btn-ink);
+  --ant-btn-color-hover: var(--ga-btn-ink-hover);
+  --ant-btn-color-active: var(--ga-btn-ink-active);
+}
+
+/* 5. Appui des boutons filled et text en primary (et ToneButton) : fond doux lu dans --ga-btn-soft-active (primary-light). */
+.ant-btn-color-primary.ant-btn-variant-filled,
+.ant-btn-color-primary.ant-btn-variant-text {
+  --ant-btn-color-light-active: var(--ga-btn-soft-active);
+}
+
+/* 6. Bordure de 0,5 px des fenêtres et des tiroirs, de la couleur unique des bordures (§3.5, #132). */
+.ant-modal-container,
+.ant-drawer-section {
+  border: 0.5px solid var(--color-btn-border);
+}
+
+/* Bouton « Configure with AI » : bordure en dégradé jaune → orange et léger halo (Réglages v2). */
+.ai-gradient-button {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-base-100), var(--color-base-100)) padding-box,
+    linear-gradient(100deg, var(--color-ai-from) 0%, var(--color-ai-via) 45%, var(--color-ai-to) 100%) border-box;
+  box-shadow: 0 2px 10px color-mix(in oklab, var(--color-ai-via) 22%, transparent);
+  color: var(--color-base-content);
+  font-weight: 600;
+}
+
+.ai-gradient-button:not(:disabled):hover {
+  border-color: transparent;
+  color: var(--color-base-content);
+  background:
+    linear-gradient(var(--color-warning-soft), var(--color-warning-soft)) padding-box,
+    linear-gradient(100deg, var(--color-ai-from) 0%, var(--color-ai-via) 45%, var(--color-ai-to) 100%) border-box;
+  box-shadow: 0 3px 14px color-mix(in oklab, var(--color-ai-via) 32%, transparent);
+}
+
+.ai-gradient-button .ai-spark {
+  color: var(--color-ai-via);
+}

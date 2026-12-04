@@ -1,0 +1,79 @@
+# make test-e2e: Mailpit as SMTP, fake-github, and HTTPS fake-check
+# (alias `check.gitaudience.com` with test CA via
+# `NODE_EXTRA_CA_CERTS`) added over deploy/compose.yaml (AGENTS.md §7).
+# The production image is never altered: it still verifies Ed25519 signatures
+# against its hardcoded production public key, so forged responses from
+# fake-check are rejected as `unknown` (T26.12, T25.13).
+services:
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "127.0.0.1:${E2E_MAILPIT_PORT:-57381}:8025"
+
+  fake-github:
+    image: ${E2E_FAKE_GITHUB_IMAGE:-gitaudience-fake-github:e2e}
+    build:
+      # Relative to the project directory, deploy/ (the first compose file): the root of the repository.
+      context: ..
+      target: fake-github
+    ports:
+      - "127.0.0.1:${E2E_FAKE_GITHUB_PORT:-57310}:4010"
+
+  fake-check:
+    image: ${E2E_FAKE_CHECK_IMAGE:-gitaudience-fake-check:e2e}
+    build:
+      context: ..
+      target: fake-check
+    environment:
+      FAKE_CHECK_PORT: "4020"
+      FAKE_CHECK_HTTPS_PORT: "443"
+      FAKE_CHECK_TLS_CERT: /certs/server.crt
+      FAKE_CHECK_TLS_KEY: /certs/server.key
+      FAKE_CHECK_SCENARIO: ${E2E_FAKE_CHECK_SCENARIO:-free}
+      FAKE_CHECK_PUBLIC_ORIGIN: https://check.gitaudience.com
+    volumes:
+      - ${E2E_CERTS_DIR:?E2E_CERTS_DIR is required}:/certs:ro
+    ports:
+      - "127.0.0.1:${E2E_FAKE_CHECK_PORT:-57320}:4020"
+    networks:
+      default:
+        aliases:
+          - check.gitaudience.com
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4020/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # The journeys of the list, the fiche, À revoir and the 500-limit blocking modal write their people
+  # with the factories (`test/e2e/seed-kit.ts`) from the host: published on loopback only.
+  postgres:
+    ports:
+      - "127.0.0.1:${E2E_POSTGRES_PORT:-57332}:5432"
+
+  api:
+    environment:
+      GITHUB_URL: http://localhost:${E2E_FAKE_GITHUB_PORT:-57310}
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+    volumes:
+      - ${E2E_CERTS_DIR:?E2E_CERTS_DIR is required}:/certs:ro
+    depends_on:
+      fake-check:
+        condition: service_healthy
+
+  worker:
+    environment:
+      GITHUB_API_URL: http://fake-github:4010
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+    volumes:
+      - ${E2E_CERTS_DIR:?E2E_CERTS_DIR is required}:/certs:ro
+    depends_on:
+      fake-check:
+        condition: service_healthy

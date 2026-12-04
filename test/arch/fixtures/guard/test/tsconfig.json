@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "jsx": "preserve",
+    "experimentalDecorators": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext"
+  }
+}

@@ -1,0 +1,190 @@
+# GitAudience with its own PostgreSQL 18, ready for self-hosted production.
+#
+# One image, three entry points: migrate (runs once), api (one replica), worker (one replica).
+# This file is self-contained: a server needs no clone of the repository.
+#
+#   curl -fsSL https://raw.githubusercontent.com/Notifuse/gitaudience/main/deploy/compose.yaml -o compose.yaml
+#   # Create .env (see README.md or .env.up.example), then:
+#   docker compose up -d
+#
+# Commands:
+#   docker compose up -d               start (runs migrate, then api and worker)
+#   docker compose logs -f api worker  follow application logs
+#   docker compose down                stop; the database volume is KEPT
+#   docker compose down -v             stop and DELETE the database
+#
+# Upgrading: set GITAUDIENCE_VERSION in .env (or download the new compose.yaml),
+# then run `docker compose pull && docker compose up -d`. `migrate` runs before
+# `api` and `worker` start.
+#
+# Backups: run `deploy/backup.sh` (or pg_dump as role `gitaudience`), and back up
+# SECRET_KEY with the dump — losing SECRET_KEY means reconnecting GitHub Apps.
+#
+# Important:
+# - Database credentials are passed separately; special characters in passwords are supported.
+# - Values containing # in .env must be quoted: SMTP_PASSWORD="mypass#word123"
+# - Put a reverse proxy with TLS in front of `api`, set PUBLIC_URL=https://... and
+#   set API_BIND=127.0.0.1 in .env once the proxy runs on the same host.
+# - Requires Docker Engine 25.0+ and Docker Compose v2.24+ (`docker compose version`).
+
+name: gitaudience
+
+x-logging: &logging # Cap log size so container logs cannot fill the disk.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app-env: &app-env
+  PUBLIC_URL: ${PUBLIC_URL:?PUBLIC_URL is required}
+  SMTP_HOST: ${SMTP_HOST:?SMTP_HOST is required}
+  SMTP_PORT: ${SMTP_PORT:?SMTP_PORT is required}
+  # Optional, both or neither: without them, mail is sent without authentication.
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?SMTP_FROM_EMAIL is required}
+  SMTP_FROM_NAME: ${SMTP_FROM_NAME:-GitAudience}
+  SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    # Parallel workers for audience reports and materialized view refreshes need > 64 MB /dev/shm.
+    shm_size: 256mb
+    volumes:
+      # Postgres 18 image: PGDATA is /var/lib/postgresql/18/docker; mount the parent (#76).
+      - pg_data:/var/lib/postgresql
+    configs:
+      - source: postgres-roles
+        target: /gitaudience/roles.sql
+      - source: postgres-initdb
+        target: /docker-entrypoint-initdb.d/10-roles.sh
+        mode: 0555
+    healthcheck:
+      # TCP: the temporary server of the first initialisation listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gitaudience"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # Give PostgreSQL time to checkpoint and disconnect clients cleanly before SIGKILL.
+    stop_grace_period: 1m
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.3}}
+    command: ["migrate"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    logging: *logging
+
+  api:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.3}}
+    command: ["api"]
+    environment:
+      <<: *app-env
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      ROOT_EMAIL: ${ROOT_EMAIL:?ROOT_EMAIL is required}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      # false: disables browser update checks by owners to check.gitaudience.com/v1/updates
+      # (when true, the owner's browser sends version, browser locale, timezone, Origin, IP and User-Agent).
+      RELEASE_CHECK_ENABLED: ${RELEASE_CHECK_ENABLED:-true}
+    ports:
+      # Set API_BIND=127.0.0.1 in .env when a reverse proxy on the same host terminates TLS.
+      - "${API_BIND:+${API_BIND}:}${API_PORT:-3000}:3000"
+    healthcheck:
+      # GET /health (fiche 00): 200 when the api and its database answer. The image has no curl.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    # One replica only: rate limits are in-memory counters (fiche 00).
+    restart: unless-stopped
+    logging: *logging
+
+  worker:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.3}}
+    command: ["worker"]
+    environment:
+      <<: *app-env
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    # Above the 8 s handler drain + 10 s pg-boss graceful stop so Docker never SIGKILLs mid-shutdown.
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging
+
+configs:
+  postgres-roles:
+    content: |
+      -- One application owner, shared by migrate, api, worker and seed.
+      -- Run during initialisation as postgres: psql -v app_password=... -f roles.sql
+      \set ON_ERROR_STOP on
+      CREATE ROLE gitaudience LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD :'app_password';
+      CREATE DATABASE gitaudience OWNER gitaudience;
+      ALTER ROLE postgres PASSWORD NULL;
+  postgres-initdb:
+    content: |
+      #!/bin/sh
+      # Bootstrap one application account; administrative access is local peer only.
+      set -eu
+      : "$${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+      if [ "$${POSTGRES_USER:-postgres}" != postgres ]; then
+        echo 'GitAudience requires postgres as the internal bootstrap administrator' >&2
+        exit 1
+      fi
+      psql --no-psqlrc --username postgres --dbname "$${POSTGRES_DB:-postgres}" \
+        -v app_password="$$POSTGRES_PASSWORD" -f "$${GITAUDIENCE_ROLES_SQL:-/gitaudience/roles.sql}"
+      cat > "$$PGDATA/pg_hba.conf" <<'HBA'
+      local all postgres peer
+      local all all scram-sha-256
+      host all postgres all reject
+      host all all all scram-sha-256
+      HBA
+
+volumes:
+  pg_data:

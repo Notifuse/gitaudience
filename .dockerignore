@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.turbo
+.git
+.github
+.claude
+.impeccable
+.fake-github
+.playwright
+.perf
+.env
+.env.*
+docs
+poc
+screenlog.0

@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "customConditions": ["gitaudience-source"],
+    "noEmit": true,
+    "paths": {
+      "@test/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "arch/fixtures"]
+}

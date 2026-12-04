@@ -1,0 +1,55 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["tsconfig.base.json"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "cache": false
+    }
+  },
+  "globalPassThroughEnv": [
+    "PORT",
+    "HOST",
+    "DEV_API_PORT",
+    "DEV_CONSOLE_PORT",
+    "GITAUDIENCE_DEV_API_URL",
+    "VITE_DEV_CHECK_URL",
+    "FAKE_GITHUB_SCENARIO",
+    "FAKE_CHECK_URL",
+    "FAKE_CHECK_PORT",
+    "FAKE_CHECK_SCENARIO",
+    "FAKE_CHECK_TLS_CERT",
+    "FAKE_CHECK_TLS_KEY",
+    "FAKE_CHECK_HTTPS_PORT",
+    "FAKE_CHECK_PUBLIC_ORIGIN",
+    "E2E_BASE_URL",
+    "E2E_MAILPIT_URL",
+    "E2E_ROOT_EMAIL",
+    "E2E_FAKE_GITHUB_URL",
+    "E2E_FAKE_CHECK_URL",
+    "E2E_DEMO_BASE_URL",
+    "E2E_DEMO_FAKE_CHECK_URL",
+    "E2E_SUITE",
+    "E2E_OUTPUT_DIR",
+    "E2E_COMPOSE_PROJECT",
+    "E2E_DEMO_COMPOSE_PROJECT",
+    "E2E_DEV_DATABASE",
+    "E2E_DEV_POSTGRES_CONTAINER",
+    "E2E_DEV_DATABASE_URL",
+    "E2E_DATABASE_URL",
+    "E2E_NOW",
+    "E2E_RUN",
+    "FAKE_AGENT_TOKEN",
+    "PERF_CONTAINER",
+    "PERF_POSTGRES_HOST",
+    "PERF_POSTGRES_PORT",
+    "PERF_REPORT_DIR",
+    "PERF_SYNC_DAYS",
+    "PERF_PREVIOUS_REPORT",
+    "PERF_CACHE_DIR",
+    "PERF_CACHE_KEY"
+  ]
+}

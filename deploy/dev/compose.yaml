@@ -1,0 +1,61 @@
+# Services of `make dev`: Postgres 18 (roles script), Mailpit (SMTP), fake GitHub
+# and fake `check.gitaudience.com` (`test/fake-check`).
+# api, worker (via `test/dev/cli.ts`) and console (Vite) run on the host in watch mode.
+# Compose project name and all published ports are configurable via `.env` (see `.env.example`).
+# Default ports live in the 56000 range so v17 runs alongside an existing production
+# instance (`gitaudience` on 3000) and main-branch dev stack (`gitaudience_dev` on 55000s).
+name: ${DEV_COMPOSE_PROJECT:-gitaudience_dev_v17}
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-dev}
+    volumes:
+      - pg_dev_data:/var/lib/postgresql
+      - ../postgres/roles.sql:/gitaudience/roles.sql:ro
+      - ../postgres/initdb:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${DEV_POSTGRES_PORT:-56432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gitaudience"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "${DEV_SMTP_PORT:-56025}:1025"
+      - "${DEV_MAILPIT_UI_PORT:-56080}:8025"
+
+  fake-github:
+    build:
+      context: ../..
+      target: fake-github
+    ports:
+      - "${DEV_FAKE_GITHUB_PORT:-56010}:4010"
+
+  fake-check:
+    build:
+      context: ../..
+      target: fake-check
+    environment:
+      FAKE_CHECK_PUBLIC_ORIGIN: http://localhost:${DEV_FAKE_CHECK_PORT:-56020}
+    ports:
+      - "${DEV_FAKE_CHECK_PORT:-56020}:4020"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4020/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pg_dev_data:

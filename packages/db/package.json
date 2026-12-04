@@ -1,0 +1,54 @@
+{
+  "name": "@gitaudience/db",
+  "version": "1.3.3",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "exports": {
+    ".": {
+      "gitaudience-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./migrator": {
+      "gitaudience-source": "./src/migrator/index.ts",
+      "types": "./dist/migrator/index.d.ts",
+      "default": "./dist/migrator/index.js"
+    },
+    "./migrations-dir": {
+      "gitaudience-source": "./src/migrations-dir.ts",
+      "types": "./dist/migrations-dir.d.ts",
+      "default": "./dist/migrations-dir.js"
+    },
+    "./*/read": {
+      "gitaudience-source": "./src/*/read.ts",
+      "types": "./dist/*/read.d.ts",
+      "default": "./dist/*/read.js"
+    },
+    "./*/write": {
+      "gitaudience-source": "./src/*/write.ts",
+      "types": "./dist/*/write.d.ts",
+      "default": "./dist/*/write.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "generate": "NODE_OPTIONS=--conditions=gitaudience-source drizzle-kit generate"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11"
+  },
+  "dependencies": {
+    "@gitaudience/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "pg-boss": "12.38.2",
+    "zod": "4.6.7"
+  }
+}

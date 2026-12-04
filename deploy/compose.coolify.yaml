@@ -1,0 +1,138 @@
+# GitAudience: Coolify template for self-hosted production.
+#
+# Deploy from the Git repository with base directory `deploy` and compose file
+# `compose.coolify.yaml`, so `./postgres/roles.sql` and `./postgres/initdb` are
+# mounted into Postgres 18 on first boot.
+#
+# Coolify generates the database password (`SERVICE_PASSWORD_*`) and routes
+# HTTPS traffic to `api:3000` (`SERVICE_FQDN_API_3000`).
+#
+# Required environment variables to set in Coolify before deploying:
+#   PUBLIC_URL       Full HTTPS URL of your instance (e.g. https://audience.example.com)
+#   ROOT_EMAIL       Email address of the permanent owner account
+#   SECRET_KEY       32 random bytes in base64: `openssl rand -base64 32` (back up with Postgres!)
+#   SMTP_HOST        SMTP server hostname
+#   SMTP_PORT        SMTP server port (e.g. 587 or 465)
+#   SMTP_FROM_EMAIL  Sender address for login codes, invitations and alerts
+#
+# Optional: SMTP_USERNAME, SMTP_PASSWORD (both or neither), SMTP_FROM_NAME,
+# SMTP_USE_TLS (default true), RELEASE_CHECK_ENABLED (default true), LOG_LEVEL (default info),
+# GITAUDIENCE_VERSION (default v1.3.3).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app-env: &app-env
+  PUBLIC_URL: ${PUBLIC_URL:?PUBLIC_URL is required}
+  SMTP_HOST: ${SMTP_HOST:?SMTP_HOST is required}
+  SMTP_PORT: ${SMTP_PORT:?SMTP_PORT is required}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?SMTP_FROM_EMAIL is required}
+  SMTP_FROM_NAME: ${SMTP_FROM_NAME:-GitAudience}
+  SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    shm_size: 256mb
+    volumes:
+      # Postgres 18 image: PGDATA is /var/lib/postgresql/18/docker; mount the parent (#76).
+      - pg_data:/var/lib/postgresql
+      - ./postgres/roles.sql:/gitaudience/roles.sql:ro
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gitaudience"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    stop_grace_period: 1m
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.3}}
+    command: ["migrate"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    logging: *logging
+
+  api:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.3}}
+    command: ["api"]
+    environment:
+      <<: *app-env
+      SERVICE_FQDN_API_3000: ${SERVICE_FQDN_API_3000}
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      ROOT_EMAIL: ${ROOT_EMAIL:?ROOT_EMAIL is required}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      RELEASE_CHECK_ENABLED: ${RELEASE_CHECK_ENABLED:-true}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    # One replica only: rate limits are in-memory counters (fiche 00).
+    restart: unless-stopped
+    logging: *logging
+
+  worker:
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.3.3}}
+    command: ["worker"]
+    environment:
+      <<: *app-env
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: gitaudience
+      PGUSER: gitaudience
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  pg_data:
