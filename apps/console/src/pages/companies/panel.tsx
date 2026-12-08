@@ -10,6 +10,7 @@ import { type CoverageLevel, cardBars, companyInitials, coverageLevel, panelStat
 import { useProject } from '../../projects/context.js';
 import { companyQuery } from '../../projects/queries.js';
 import { PersonLink } from '../people/person-opener.js';
+import { PersonSummaryPopover } from '../people/person-summary.js';
 import { invalidateProjectLimit } from '../people/StargazersTable.js';
 import { LevelTag, muted, Notice, small, tag, useDates } from '../people/ui.js';
 import {
@@ -279,27 +280,31 @@ function PanelPerson({ person }: { person: CompanyPerson }) {
   const texts = useCompanyTexts();
   const repos = useCompareRepos();
   return (
-    <PersonLink
-      personId={person.personId}
-      className="flex flex-col gap-[3px] rounded-box bg-base-200 px-2.5 py-2 text-base-content no-underline hover:bg-base-content/10 hover:no-underline"
-    >
-      <span className="flex items-baseline justify-between gap-2">
-        <span className="font-medium text-primary-text [overflow-wrap:anywhere]">{label(person)}</span>
-        <span className={`${small} ${muted} text-right`}>{person.repos.map(repos.name).join(', ')}</span>
-      </span>
-      {!person.done ? (
-        <span>
-          <span className={tag}>
-            <Trans>Not enriched yet</Trans>
+    <PersonSummaryPopover personId={person.personId} placement="left">
+      <div>
+        <PersonLink
+          personId={person.personId}
+          className="flex flex-col gap-[3px] rounded-box bg-base-200 px-2.5 py-2 text-base-content no-underline hover:bg-base-content/10 hover:no-underline"
+        >
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="font-medium text-primary-text [overflow-wrap:anywhere]">{label(person)}</span>
+            <span className={`${small} ${muted} text-right`}>{person.repos.map(repos.name).join(', ')}</span>
           </span>
-        </span>
-      ) : person.profile === null ? null : (
-        <span className={`${small} leading-relaxed`}>
-          <span className={muted}>{texts.shown(person.profile.name)} : </span>
-          <LevelTag level={person.profile.level} />
-        </span>
-      )}
-    </PersonLink>
+          {!person.done ? (
+            <span>
+              <span className={tag}>
+                <Trans>Not enriched yet</Trans>
+              </span>
+            </span>
+          ) : person.profile === null ? null : (
+            <span className={`${small} leading-relaxed`}>
+              <span className={muted}>{texts.shown(person.profile.name)} : </span>
+              <LevelTag level={person.profile.level} />
+            </span>
+          )}
+        </PersonLink>
+      </div>
+    </PersonSummaryPopover>
   );
 }
 

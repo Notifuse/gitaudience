@@ -615,18 +615,20 @@ export function OverlapPeople({
       title: <Trans>Person</Trans>,
       render: (_value, person) => (
         <PersonSummaryPopover slug={slug} personId={person.personId}>
-          {demo ? (
-            <span className={`font-medium ${person.name === null ? muted : ''}`}>{personLabel(person)}</span>
-          ) : (
-            <Link
-              to="/p/$slug/people/$personId"
-              params={{ slug, personId: String(person.personId) }}
-              className="flex flex-col no-underline"
-            >
-              <span className="font-medium text-primary-text">{personLabel(person)}</span>
-              <span className={`${small} ${muted}`}>@{person.login}</span>
-            </Link>
-          )}
+          <span className="inline-flex">
+            {demo ? (
+              <span className={`font-medium ${person.name === null ? muted : ''}`}>{personLabel(person)}</span>
+            ) : (
+              <Link
+                to="/p/$slug/people/$personId"
+                params={{ slug, personId: String(person.personId) }}
+                className="flex flex-col no-underline"
+              >
+                <span className="font-medium text-primary-text">{personLabel(person)}</span>
+                <span className={`${small} ${muted}`}>@{person.login}</span>
+              </Link>
+            )}
+          </span>
         </PersonSummaryPopover>
       ),
     },

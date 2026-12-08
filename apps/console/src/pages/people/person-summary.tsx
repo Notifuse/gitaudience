@@ -49,10 +49,12 @@ export function PersonSummaryContent({ slug, personId }: { slug: string; personI
 export function PersonSummaryPopover({
   personId,
   slug: explicitSlug,
+  placement = 'right',
   children,
 }: {
   personId: number;
   slug?: string;
+  placement?: 'right' | 'left';
   children: ReactElement;
 }) {
   const active = useOptionalProject();
@@ -61,7 +63,7 @@ export function PersonSummaryPopover({
   return (
     <Popover
       trigger="hover"
-      placement="right"
+      placement={placement}
       mouseEnterDelay={0.35}
       content={<PersonSummaryContent slug={slug} personId={personId} />}
     >

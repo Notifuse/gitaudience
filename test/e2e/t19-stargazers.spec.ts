@@ -418,4 +418,38 @@ test.describe('Stargazers (fiche 19, v17)', () => {
     await page.waitForTimeout(500);
     expect(downloads).toBe(0);
   });
+
+  test('resting the pointer on the « Person » cell shows the summary of the current enrichment, read from the record', async ({
+    page,
+  }) => {
+    const slug = await asOwner(page);
+    const list = z
+      .object({ items: z.array(z.object({ personId: z.number(), login: z.string(), enrichState: z.string() })) })
+      .parse(await (await page.request.get(projectApi(slug, '/people?page_size=50'))).json());
+    const target = list.items.find((item) => item.enrichState === 'done') ?? list.items[0];
+    if (target === undefined) throw new Error('the seed has no stargazer');
+    const record = z
+      .object({
+        currentEnrichmentId: z.number().nullable(),
+        enrichments: z.array(z.object({ enrichmentId: z.number(), summary: z.string() })),
+      })
+      .parse(await (await page.request.get(projectApi(slug, `/people/${target.personId}`))).json());
+    const current = record.enrichments.find((e) => e.enrichmentId === record.currentEnrichmentId);
+
+    await openList(page, slug);
+    await searchBox(page).fill(target.login);
+    // The list reloads on the search: hovering a row about to be replaced would never reach the new one.
+    await expect(rows(page)).toHaveCount(1);
+    const handle = rows(page)
+      .filter({ hasText: `@${target.login}` })
+      .first()
+      .getByText(`@${target.login}`, { exact: true })
+      .first();
+    await expect(handle).toBeVisible();
+    await handle.hover();
+    const bubble = page.locator('.ant-popover:not(.ant-popover-hidden)');
+    await expect(bubble.getByText('Summary', { exact: true })).toBeVisible();
+    if (current === undefined) await expect(bubble.getByText('Not enriched yet', { exact: true })).toBeVisible();
+    else await expect(bubble).toContainText(current.summary.slice(0, 40));
+  });
 });
