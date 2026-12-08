@@ -19,6 +19,7 @@ import { palette } from '../../theme/palette.js';
 import { useDataKind } from '../reports/ui.js';
 import { type filterableFacts, useOptionLabel } from './list-filters.js';
 import { OpenPersonContext, PersonLink } from './person-opener.js';
+import { PersonSummaryPopover } from './person-summary.js';
 import {
   card,
   groupRowSmall,
@@ -461,35 +462,37 @@ function PersonRow({
           </td>
         )}
         <td className={tdSmall}>
-          <span className="flex items-center gap-2">
-            <PersonAvatar
-              name={item.name}
-              login={isDemo ? '—' : item.login}
-              email={firstEmail ?? null}
-              githubId={item.githubId}
-              remote={!isDemo && !fixture}
-              size="row"
-            />
-            <span className="flex min-w-0 flex-col leading-snug">
-              <PersonLink slug={slug} personId={item.personId} className="font-medium text-primary-text">
-                {displayName}
-              </PersonLink>
-              {isDemo || item.name === null || item.name === '' ? null : (
-                <span className={`${small} ${muted}`}>@{item.login}</span>
-              )}
-              {firstEmail === undefined ? null : (
-                <span className={`${small} whitespace-nowrap text-base-content`}>
-                  {firstEmail}
-                  {otherEmails.length === 0 ? null : (
-                    <span className={muted} title={otherEmails.join(', ')}>
-                      {' '}
-                      +{otherEmails.length}
-                    </span>
-                  )}
-                </span>
-              )}
+          <PersonSummaryPopover slug={slug} personId={item.personId}>
+            <span className="flex items-center gap-2">
+              <PersonAvatar
+                name={item.name}
+                login={isDemo ? '—' : item.login}
+                email={firstEmail ?? null}
+                githubId={item.githubId}
+                remote={!isDemo && !fixture}
+                size="row"
+              />
+              <span className="flex min-w-0 flex-col leading-snug">
+                <PersonLink slug={slug} personId={item.personId} className="font-medium text-primary-text">
+                  {displayName}
+                </PersonLink>
+                {isDemo || item.name === null || item.name === '' ? null : (
+                  <span className={`${small} ${muted}`}>@{item.login}</span>
+                )}
+                {firstEmail === undefined ? null : (
+                  <span className={`${small} whitespace-nowrap text-base-content`}>
+                    {firstEmail}
+                    {otherEmails.length === 0 ? null : (
+                      <span className={muted} title={otherEmails.join(', ')}>
+                        {' '}
+                        +{otherEmails.length}
+                      </span>
+                    )}
+                  </span>
+                )}
+              </span>
             </span>
-          </span>
+          </PersonSummaryPopover>
         </td>
         {sortedBy === null ? null : (
           <td className={`${tdSmall} max-w-[300px]`}>

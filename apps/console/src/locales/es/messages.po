@@ -4043,6 +4043,7 @@ msgid "Not determined"
 msgstr "Sin determinar"
 
 #: src/pages/companies/panel.tsx
+#: src/pages/people/person-summary.tsx
 msgid "Not enriched yet"
 msgstr "Aún no enriquecido"
 
@@ -5571,10 +5572,15 @@ msgid "Successive enrichments, corrections and GitHub profile changes observed b
 msgstr "Enriquecimientos sucesivos, correcciones y cambios del perfil de GitHub detectados por la sincronización."
 
 #: src/pages/people/person-history.tsx
+#: src/pages/people/person-summary.tsx
 #: src/pages/people/PersonPage.tsx
 #: src/pages/people/ReviewPage.tsx
 msgid "Summary"
 msgstr "Resumen"
+
+#: src/pages/people/person-summary.tsx
+msgid "Summary unavailable."
+msgstr "Resumen no disponible."
 
 #: src/pages/people/PersonPage.tsx
 msgctxt "automatic rule"

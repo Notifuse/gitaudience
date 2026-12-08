@@ -22,6 +22,7 @@ import { shortName } from '../../reports/dashboard.js';
 import { indexText } from '../../reports/distinguish.js';
 import { type OverlapQuery, roleRows, starSequence } from '../../reports/overlap.js';
 import { palette } from '../../theme/palette.js';
+import { PersonSummaryPopover } from '../people/person-summary.js';
 import { Notice, Pager, table, tagBlue, td, th, useDates } from '../people/ui.js';
 import type { StargazersSlice } from './StargazersDrawer.js';
 import {
@@ -612,19 +613,22 @@ export function OverlapPeople({
     {
       key: 'person',
       title: <Trans>Person</Trans>,
-      render: (_value, person) =>
-        demo ? (
-          <span className={`font-medium ${person.name === null ? muted : ''}`}>{personLabel(person)}</span>
-        ) : (
-          <Link
-            to="/p/$slug/people/$personId"
-            params={{ slug, personId: String(person.personId) }}
-            className="flex flex-col no-underline"
-          >
-            <span className="font-medium text-primary-text">{personLabel(person)}</span>
-            <span className={`${small} ${muted}`}>@{person.login}</span>
-          </Link>
-        ),
+      render: (_value, person) => (
+        <PersonSummaryPopover slug={slug} personId={person.personId}>
+          {demo ? (
+            <span className={`font-medium ${person.name === null ? muted : ''}`}>{personLabel(person)}</span>
+          ) : (
+            <Link
+              to="/p/$slug/people/$personId"
+              params={{ slug, personId: String(person.personId) }}
+              className="flex flex-col no-underline"
+            >
+              <span className="font-medium text-primary-text">{personLabel(person)}</span>
+              <span className={`${small} ${muted}`}>@{person.login}</span>
+            </Link>
+          )}
+        </PersonSummaryPopover>
+      ),
     },
     ...(demo
       ? []

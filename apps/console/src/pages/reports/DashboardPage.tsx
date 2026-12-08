@@ -67,6 +67,7 @@ import { palette } from '../../theme/palette.js';
 import { CompanyDrawer } from '../companies/panel.js';
 import { PersonDrawerHost } from '../people/PersonDrawerHost.js';
 import { OpenPersonContext, PersonLink } from '../people/person-opener.js';
+import { PersonSummaryPopover } from '../people/person-summary.js';
 import {
   check,
   h1,
@@ -1643,44 +1644,52 @@ export function LatestStargazers({
                 >
                   {demo ? (
                     <td className={tdSmall}>
-                      <span className="flex items-center gap-2">
-                        <PersonAvatar
-                          name={person.name}
-                          login="—"
-                          email={null}
-                          githubId={person.githubId}
-                          remote={false}
-                          size="row"
-                        />
-                        <PersonLink
-                          personId={person.personId}
-                          className={`font-medium no-underline ${person.name === null ? muted : 'text-base-content'}`}
-                        >
-                          {personLabel(person)}
-                        </PersonLink>
-                      </span>
-                    </td>
-                  ) : (
-                    <>
-                      <td className={tdSmall}>
+                      <PersonSummaryPopover personId={person.personId}>
                         <span className="flex items-center gap-2">
                           <PersonAvatar
                             name={person.name}
-                            login={person.login}
+                            login="—"
                             email={null}
                             githubId={person.githubId}
-                            remote={!fixture}
+                            remote={false}
                             size="row"
                           />
                           <PersonLink
                             personId={person.personId}
-                            className="font-medium text-primary-text no-underline hover:underline"
+                            className={`font-medium no-underline ${person.name === null ? muted : 'text-base-content'}`}
                           >
-                            @{person.login}
+                            {personLabel(person)}
                           </PersonLink>
                         </span>
+                      </PersonSummaryPopover>
+                    </td>
+                  ) : (
+                    <>
+                      <td className={tdSmall}>
+                        <PersonSummaryPopover personId={person.personId}>
+                          <span className="flex items-center gap-2">
+                            <PersonAvatar
+                              name={person.name}
+                              login={person.login}
+                              email={null}
+                              githubId={person.githubId}
+                              remote={!fixture}
+                              size="row"
+                            />
+                            <PersonLink
+                              personId={person.personId}
+                              className="font-medium text-primary-text no-underline hover:underline"
+                            >
+                              @{person.login}
+                            </PersonLink>
+                          </span>
+                        </PersonSummaryPopover>
                       </td>
-                      <td className={`${tdSmall} ${person.name === null ? muted : ''}`}>{personLabel(person)}</td>
+                      <td className={`${tdSmall} ${person.name === null ? muted : ''}`}>
+                        <PersonSummaryPopover personId={person.personId}>
+                          <span>{personLabel(person)}</span>
+                        </PersonSummaryPopover>
+                      </td>
                     </>
                   )}
                   {demo ? null : (

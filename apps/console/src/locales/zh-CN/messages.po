@@ -4043,6 +4043,7 @@ msgid "Not determined"
 msgstr "未确定"
 
 #: src/pages/companies/panel.tsx
+#: src/pages/people/person-summary.tsx
 msgid "Not enriched yet"
 msgstr "尚未补全"
 
@@ -5571,10 +5572,15 @@ msgid "Successive enrichments, corrections and GitHub profile changes observed b
 msgstr "历次资料补全、手动修正以及同步时检测到的 GitHub 个人资料变更。"
 
 #: src/pages/people/person-history.tsx
+#: src/pages/people/person-summary.tsx
 #: src/pages/people/PersonPage.tsx
 #: src/pages/people/ReviewPage.tsx
 msgid "Summary"
 msgstr "摘要"
+
+#: src/pages/people/person-summary.tsx
+msgid "Summary unavailable."
+msgstr "摘要暂不可用。"
 
 #: src/pages/people/PersonPage.tsx
 msgctxt "automatic rule"
