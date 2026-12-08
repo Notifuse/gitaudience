@@ -17,7 +17,7 @@
 #
 # Optional: SMTP_USERNAME, SMTP_PASSWORD (both or neither), SMTP_FROM_NAME,
 # SMTP_USE_TLS (default true), RELEASE_CHECK_ENABLED (default true), LOG_LEVEL (default info),
-# GITAUDIENCE_VERSION (default v1.6.0).
+# GITAUDIENCE_VERSION (default v1.6.1).
 
 x-logging: &logging
   driver: json-file
@@ -57,7 +57,7 @@ services:
     logging: *logging
 
   migrate:
-    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.6.0}}
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.6.1}}
     command: ["migrate"]
     environment:
       PGHOST: postgres
@@ -75,7 +75,7 @@ services:
     logging: *logging
 
   api:
-    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.6.0}}
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.6.1}}
     command: ["api"]
     environment:
       <<: *app-env
@@ -113,7 +113,7 @@ services:
     logging: *logging
 
   worker:
-    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.6.0}}
+    image: ${GITAUDIENCE_IMAGE:-notifuse/gitaudience:${GITAUDIENCE_VERSION:-v1.6.1}}
     command: ["worker"]
     environment:
       <<: *app-env
